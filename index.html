@@ -1490,7 +1490,7 @@ function receiptHtml(r){const pp=shop().promptpay,g='color:#666',box='border:1.5
   const kv=(k,v)=>`<div class="lr" style="margin:2px 0"><span style="${g}">${k}</span><b>${esc(v)}</b></div>`;
   return `<div class="c bold" style="font-size:1.6em;line-height:1.2">${esc(rcShop())}</div>${rcHead().map(l=>`<div class="c" style="${g};font-size:.9em">${esc(l)}</div>`).join('')}
   <div class="c" style="${g};font-size:.85em;letter-spacing:.06em;margin-top:2px">${r.pre?'BILL':'PAYMENT RECEIPT'}</div><div class="c bold" style="font-size:1.25em">${r.pre?'ใบแจ้งยอด':'ใบเสร็จรับเงิน'}</div>
-  <div class="c"><span style="display:inline-block;border:1.5px solid #000;border-radius:99px;padding:0 10px;font-size:.85em;font-weight:700">${r.pre?'ยังไม่ชำระ':'✓ ชำระเงินแล้ว'}</span></div>
+  ${r.pre?'<div class="c"><span style="display:inline-block;border:1.5px solid #000;border-radius:99px;padding:0 10px;font-size:.85em;font-weight:700">ยังไม่ชำระ</span></div>':''}
   <div style="border-top:1.5px solid #000;margin:8px 0 6px"></div>${r.pre?'':kv('เลขที่บิล',r.billNo)}${kv('วันที่ / เวลา',r.datetime)}${kv('พนักงาน',r.staff)}
   <div style="border-top:1.5px solid #000;margin:6px 0"></div><div class="lr"><b>รายการสินค้า</b><span style="${g};font-size:.85em">ราคา (บาท)</span></div>
   ${(r.items||[]).map(i=>`<div class="lr" style="align-items:center;margin:4px 0"><span><b>${esc(i.name)}</b><br><span style="${g};font-size:.9em">${i.qty} × ${money0(unitOf(i))}${Number(i.discount)?` · ลด -${money0(i.discount)}`:''}</span></span><b style="white-space:nowrap">${money(i.total)}</b></div>`).join('')}
@@ -1517,7 +1517,7 @@ async function receiptCanvas(r,paper=DEV.paper){
   const kv=(k,v,s=F)=>{font(s,true);const vw=Math.min(x.measureText(v).width,W-M*2-120);font(s-2);x.textAlign='left';x.fillText(k,M,y+2);font(s,true);x.textAlign='right';x.fillText(v,W-M,y);x.textAlign='left';y+=s+12};
   center(rcShop(),F+16,true);rcHead().forEach(l=>center(l,F-4));
   center(r.pre?'BILL':'PAYMENT RECEIPT',F-6);center(r.pre?'ใบแจ้งยอด':'ใบเสร็จรับเงิน',F+4,true);
-  {const t=r.pre?'ยังไม่ชำระ':'✓ ชำระเงินแล้ว';font(F-4,true);const tw=x.measureText(t).width+28,h=F+8;y+=2;rbox((W-tw)/2,y,tw,h,h/2);x.textAlign='center';x.fillText(t,W/2,y+5);x.textAlign='left';y+=h+6}
+  if(r.pre){const t='ยังไม่ชำระ';font(F-4,true);const tw=x.measureText(t).width+28,h=F+8;y+=2;rbox((W-tw)/2,y,tw,h,h/2);x.textAlign='center';x.fillText(t,W/2,y+5);x.textAlign='left';y+=h+6}
   line();if(!r.pre)kv('เลขที่บิล',String(r.billNo));kv('วันที่ / เวลา',String(r.datetime));kv('พนักงาน',String(r.staff||'-'));
   line();font(F,true);x.fillText('รายการสินค้า',M,y);font(F-6);x.textAlign='right';x.fillText('ราคา (บาท)',W-M,y+4);x.textAlign='left';y+=F+14;
   (r.items||[]).forEach(i=>{const tot=money(i.total);font(F,true);const tw=x.measureText(tot).width;const L=(font(F,true),wrapText(x,String(i.name),W-M*2-tw-14));
