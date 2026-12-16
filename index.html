@@ -384,6 +384,7 @@ html{zoom:.9}
   <button class="sideItem" data-act="adminStaff" data-side="act:adminStaff"><span><i class="fi fi-rr-users-alt"></i></span>พนักงาน</button>
   <button class="sideItem" data-sec-go="printer" data-side="sec:printer"><span><i class="fi fi-rr-print"></i></span>เครื่องพิมพ์</button>
   <button class="sideItem" data-sec-go="shop" data-side="sec:shop"><span><i class="fi fi-rr-shop"></i></span>ร้าน & ใบเสร็จ</button>
+  <button class="sideItem" data-sec-go="beam" data-side="sec:beam"><span><i class="fi fi-rr-qrcode"></i></span>Beam QR</button>
   <button class="sideItem" data-sec-go="tg" data-side="sec:tg"><span><i class="fi fi-rr-bell"></i></span>Telegram</button>
   <button class="sideItem" data-act="tableQR" data-side="act:tableQR"><span><i class="fi fi-rr-qrcode"></i></span>QR สั่งที่โต๊ะ</button>
   <button class="sideItem" data-act="dataTools" data-side="act:dataTools"><span><i class="fi fi-rr-database"></i></span>ข้อมูล</button>
@@ -488,6 +489,7 @@ html{zoom:.9}
           <button class="tile" data-goview="bills"><span><i class="fi fi-rr-receipt"></i></span><b>บิลขาย</b><small>ดู ยกเลิก พิมพ์ซ้ำ</small></button>
           <button class="tile" data-sec-go="printer"><span><i class="fi fi-rr-print"></i></span><b>เครื่องพิมพ์</b><small>USB บลูทูธ ลิ้นชัก</small></button>
           <button class="tile" data-sec-go="shop"><span><i class="fi fi-rr-shop"></i></span><b>ร้าน &amp; ใบเสร็จ</b><small>ชื่อ พร้อมเพย์ รายชื่อ</small></button>
+          <button class="tile" data-sec-go="beam"><span><i class="fi fi-rr-credit-card"></i></span><b>Beam QR</b><small>QR เช็กเงินเข้าเอง</small></button>
           <button class="tile" data-sec-go="tg"><span><i class="fi fi-rr-bell"></i></span><b>Telegram</b><small>แจ้งเตือน 2 กลุ่ม</small></button>
           <button class="tile" data-act="tableQR"><span><i class="fi fi-rr-qrcode"></i></span><b>QR โต๊ะ</b><small>ให้ลูกค้าสั่งเอง</small></button>
           <button class="tile" data-act="dataTools"><span><i class="fi fi-rr-database"></i></span><b>ข้อมูล</b><small>นำเข้า สำรอง CSV</small></button>
@@ -523,6 +525,16 @@ html{zoom:.9}
         <div class="field"><label>ชื่อให้กดเลือกในหมายเหตุ (คั่นด้วย , หรือขึ้นบรรทัดใหม่)</label><textarea id="rNames" rows="3" placeholder="มาร์ช, แพร, มิ้น"></textarea></div>
         <div class="field"><label>พร้อมเพย์ (เบอร์โทร / เลขบัตรประชาชน)</label><input id="ppId" inputmode="numeric" placeholder="0646283140"><small>QR ล็อกยอดตามบิล และพิมพ์ลงใบเสร็จเมื่อชำระด้วย QR</small></div>
         <button class="btn green block" data-act="saveShop">บันทึก</button>
+      </div>
+      <div class="card adminOnly" data-sec="beam">
+        <h4>Beam QR (เช็กเงินเข้าอัตโนมัติ)<span class="sp"></span><span class="tag" id="beamInfo">-</span></h4>
+        <div class="switch" style="padding-top:0"><div><b>ใช้ Beam ในหน้าชำระเงิน</b><small>ปิด = ใช้ QR พร้อมเพย์แบบเดิม</small></div><label class="tg"><input type="checkbox" id="beamOn"><span></span></label></div>
+        <div class="field"><label>โหมด</label><select id="beamEnv"><option value="playground">ทดสอบ (Playground) · ไม่มีเงินจริง</option><option value="production">ใช้งานจริง (Production)</option></select></div>
+        <div class="field"><label>Merchant ID</label><input id="beamMerchant" autocomplete="off" spellcheck="false"></div>
+        <div class="field"><label>API Key</label><input id="beamKey" type="password" autocomplete="new-password" spellcheck="false"><small>จาก Lighthouse → Developers · เก็บในฐานข้อมูล หน้าเว็บอ่านกลับไม่ได้ · เว้นว่าง = ใช้คีย์เดิม</small></div>
+        <button class="btn green block" data-act="beamSave">บันทึก</button>
+        <button class="btn block" data-act="beamTest" style="margin-top:8px">ทดสอบสร้าง QR ฿1</button>
+        <div id="beamTestBox" class="noncash" style="padding-top:8px"></div>
       </div>
       <div class="card adminOnly" id="tgCard" data-sec="tg">
         <h4>แจ้งเตือน Telegram<span class="sp"></span><span class="tag" id="tgInfo">-</span></h4>
@@ -631,6 +643,10 @@ const LocalAPI={
   async getSale(no){return idbGet('dsales',no)},
   async pendingSlips(since,ids){const d=await this.salesBetween(dayKey(since),dayKey(Date.now()));return d.filter(x=>x.status!=='void'&&!x.slipAt&&x.ts>=since&&ids.includes(x.staffId)).sort((a,b)=>a.ts-b.ts).slice(0,10)},
   async claimSlip(no,on=true){const x=await idbGet('dsales',no);if(!x||(on&&x.slipAt))return false;x.slipAt=on?Date.now():null;await idbPut('dsales',x);return true},
+  async beamStatus(){const b=local.get('beam',{});return{on:!!b.enabled&&!!b.hasKey,enabled:!!b.enabled,env:b.env||'playground',hasKey:!!b.hasKey,merchant:b.merchant||''}},
+  async setBeam(on,env,merchant,key){const b=local.get('beam',{});local.set('beam',{enabled:on,env,merchant,hasKey:!!(key||b.hasKey)});return this.beamStatus()},
+  async beamCreate(amount){const m=qrMatrix('DEMO-BEAM-'+amount),c=document.createElement('canvas');c.width=c.height=(m.n+4)*6;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';for(let r=0;r<m.n;r++)for(let k=0;k<m.n;k++)if(m.dark(r,k))x.fillRect((k+2)*6,(r+2)*6,6,6);const id='ch_demo_'+Date.now();this._bm=this._bm||{};this._bm[id]=0;return{chargeId:id,image:c.toDataURL().split(',')[1],expires:Date.now()+6e5}},
+  async beamCheck(id){this._bm=this._bm||{};return{status:++this._bm[id]>=3?'SUCCEEDED':'PENDING'}},
   async currentShift(){return local.get('shift',null)},
   async openShift(sh){if(local.get('shift',null))throw new Error('มีกะเปิดอยู่แล้ว');local.set('shift',sh)},
   async closeShift(r){local.del('shift');await idbPut('dshifts',r)},
@@ -651,9 +667,9 @@ const p2db=p=>({id:p.id,name:p.name,category:p.category||'',price:+p.price||0,co
 const db2p=r=>({id:r.id,name:r.name,category:r.category||'',price:+r.price||0,cost:+r.cost||0,stock:+r.stock||0,low:+r.low||0,image:r.image||'',nameEn:r.name_en||'',featured:!!r.featured,qr:!!r.qr_show,active:r.active!==false,order:r.sort||0});
 const s2db=s=>({id:s.id,name:s.name,role:s.role,pin_hash:s.pinHash,active:s.active!==false,updated_at:iso(Date.now())});
 const db2s=r=>({id:r.id,name:r.name,role:r.role,pinHash:r.pin_hash,active:r.active!==false,username:r.username||'',userId:r.user_id||null});
-const db2sale=r=>({billNo:r.bill_no,ts:Date.parse(r.ts),day:r.day,staff:r.staff,staffId:r.staff_id,shiftId:r.shift_id,device:r.device,items:r.items||[],
+const db2sale=r=>({billNo:r.bill_no,ts:Date.parse(r.ts),day:r.day,staff:r.staff,staffId:r.staff_id,beamCharge:r.beam_charge||null,shiftId:r.shift_id,device:r.device,items:r.items||[],
   subtotal:+r.subtotal,discount:+r.discount,net:+r.net,payment:r.payment,paid:+r.paid,change:+r.change,note:r.note||'',status:r.status||'ok',voidReason:r.void_reason,voidBy:r.void_by});
-const sale2db=s=>({bill_no:s.billNo,ts:iso(s.ts),day:s.day||dayKey(s.ts),staff:s.staff,staff_id:s.staffId||null,shift_id:s.shiftId||null,device:s.device||null,items:s.items,
+const sale2db=s=>({bill_no:s.billNo,ts:iso(s.ts),day:s.day||dayKey(s.ts),staff:s.staff,staff_id:s.staffId||null,beam_charge:s.beamCharge||null,shift_id:s.shiftId||null,device:s.device||null,items:s.items,
   subtotal:s.subtotal,discount:s.discount,net:s.net,payment:s.payment,paid:s.paid,change:s.change,note:s.note||'',status:s.status||'ok',void_reason:s.voidReason||null,void_by:s.voidBy||null});
 const db2shift=r=>r?{id:r.id,openedAt:Date.parse(r.opened_at),by:r.opened_by,openingCash:+r.opening_cash||0}:null;
 const CloudAPI={
@@ -678,6 +694,10 @@ const CloudAPI={
   async setOrder(id,status,by){const d=chk(await sb.from('orders').update({status,handled_by:by,handled_at:iso(Date.now())}).eq('id',id).eq('status','new').select('id'));return !!(d&&d.length)},
   async setStaffActive(id,on){return chk(await sb.rpc('set_staff_active',{p_staff:id,p_active:on}))},
   async saveShop(d){chk(await sb.from('settings').upsert({id:1,data:d,updated_at:iso(Date.now())}))},
+  async beamStatus(){return chk(await sb.rpc('beam_status'))},
+  async setBeam(on,env,merchant,key){return chk(await sb.rpc('set_beam',{p_on:on,p_env:env,p_merchant:merchant,p_key:key||null}))},
+  async beamCreate(amount){return chk(await sb.rpc('beam_create',{p_amount:amount}))},
+  async beamCheck(id){return chk(await sb.rpc('beam_check',{p_charge:id}))},
   async createSale(s){return chk(await sb.rpc('create_sale',{s}))},
   async voidSale(no,reason,by){const r=chk(await sb.rpc('void_sale',{p_bill:no,p_reason:reason,p_by:by}));if(!r||!r.ok)throw new Error((r&&r.error)||'ยกเลิกไม่สำเร็จ')},
   async salesBetween(a,b){const out=[];for(let f=0;;f+=1000){const d=chk(await sb.from('sales').select('*').gte('day',a).lte('day',b).order('ts').range(f,f+999));out.push(...d.map(db2sale));if(d.length<1000)break}return out},
@@ -831,7 +851,7 @@ function loginAs(s){
   $('uName').textContent=s.name;$('uRole').textContent=(s.role==='ADMIN'?'ผู้ดูแลระบบ':'แคชเชียร์')+' · เครื่อง '+DEV.code;$('uAvatar').textContent=s.name.charAt(0).toUpperCase();
   document.querySelectorAll('.adminOnly').forEach(x=>x.classList.toggle('hidden',!isAdmin()));
   setTimeout(refreshOrders,800);document.body.classList.toggle('hasSide',isAdmin());if(!isAdmin())sideClose();
-  if(!isAdmin()&&VIEW==='report')setView('sell');renderAll();showSec('');markSide();if(isAdmin()){loadTgUI();setTimeout(keepImages,2500);setTimeout(slipPump,1500)}updateSlipUI&&updateSlipUI();
+  if(!isAdmin()&&VIEW==='report')setView('sell');renderAll();showSec('');markSide();refreshBeam();if(isAdmin()){loadBeamUI();loadTgUI();setTimeout(keepImages,2500);setTimeout(slipPump,1500)}updateSlipUI&&updateSlipUI();
 }
 /* ย้ายรูปสินค้าที่เป็นลิงก์ภายนอก (เช่น go.pospos.co / Drive) มาเก็บใน Supabase Storage ถาวร — ทำเองเบื้องหลังเมื่อแอดมินเข้าใช้ */
 let IMG_BUSY=false;const IMG_FAIL=new Set();
@@ -1047,6 +1067,34 @@ async function shiftDialog(){
 /* ======================= PAYMENT ======================= */
 function cashSuggest(n){const s=[];[100,500,1000,50].forEach(st=>{const v=Math.ceil(n/st)*st;if(v>n&&!s.includes(v))s.push(v)});if(!s.length)s.push(n+100);return s.slice(0,3).sort((a,b)=>a-b)}
 let payModal=null;
+/* ======================= BEAM QR ======================= */
+let BEAM={on:false},BEAM_PEND=null; /* BEAM_PEND = QR ที่ออกแล้วยังไม่ปิดบิล ใช้ซ้ำเมื่อเปิดหน้าชำระใหม่ด้วยตะกร้าเดิม */
+async function refreshBeam(){try{BEAM=await API.beamStatus()||{on:false}}catch(e){}return BEAM}
+const cartSig=()=>CART.map(c=>c.id+'x'+c.qty).join()+'|'+totals().net;
+function beamStart(a){const box=a.el.querySelector('#payQR .qrBox'),net=totals().net,sig=cartSig(),fallback=box.innerHTML;let timer=0;
+  const alive=()=>payModal===a,say=(t,bad)=>{const el=box.querySelector('#beamSt');if(el){el.textContent=t;el.style.color=bad?'var(--danger)':''}};
+  const done=id=>{PAY.method='QR';PAY.beam=id;BEAM_PEND=null;a.close();toast('เงินเข้าแล้ว '+money(net),'ok');checkout()};
+  const poll=async q=>{if(!alive())return;let r;try{r=await API.beamCheck(q.chargeId)}catch(e){say('เช็กยอดไม่ได้ กำลังลองใหม่…',true)}
+    if(!alive())return;if(r){if(r.status==='SUCCEEDED')return done(q.chargeId);
+      if(r.status==='FAILED'||Date.now()>q.expires){BEAM_PEND=null;box.innerHTML='<div class="muted">QR หมดอายุหรือชำระไม่สำเร็จ</div><button class="btn" data-beamnew style="margin-top:10px">สร้าง QR ใหม่</button>';return}
+      say('รอลูกค้าสแกน… ระบบจะปิดบิลให้เอง')}
+    timer=setTimeout(()=>poll(q),3000)};
+  const go=async()=>{clearTimeout(timer);box.innerHTML='<div class="muted">กำลังสร้าง QR…</div>';
+    try{let q=BEAM_PEND&&BEAM_PEND.sig===sig&&Date.now()<BEAM_PEND.expires-60000?BEAM_PEND:null;
+      if(!q){q={...await API.beamCreate(net),sig};BEAM_PEND=q}if(!alive())return;
+      box.innerHTML=`<img class="ppQr" style="background:#fff;object-fit:contain" src="data:image/png;base64,${esc(q.image)}" alt="Beam QR"><b class="num">${money(net)}</b><div class="muted" id="beamSt" style="margin-top:4px">รอลูกค้าสแกน… ระบบจะปิดบิลให้เอง</div>${BEAM.env==='playground'?'<span class="tag warn">โหมดทดสอบ ไม่มีเงินจริง</span>':''}`;
+      timer=setTimeout(()=>poll(q),3000)}
+    catch(e){if(!alive())return;box.innerHTML=`<div class="muted" style="color:var(--danger)">สร้าง QR Beam ไม่ได้: ${esc(errMsg(e))}</div>`+fallback}};
+  a.el.addEventListener('click',e=>{if(e.target.closest('[data-beamnew]'))go()});go()}
+async function loadBeamUI(){const b=await refreshBeam();$('beamOn').checked=!!b.enabled;$('beamEnv').value=b.env||'playground';$('beamMerchant').value=b.merchant||'';$('beamKey').value='';
+  $('beamInfo').textContent=b.on?(b.env==='production'?'ใช้งานจริง':'โหมดทดสอบ'):b.hasKey?'ปิดอยู่':'ยังไม่ใส่คีย์'}
+async function beamSave(){const on=$('beamOn').checked,m=$('beamMerchant').value.trim(),k=$('beamKey').value.trim();
+  if(on&&(!m||(!k&&!BEAM.hasKey)))return toast('กรุณาใส่ Merchant ID และ API Key','warn');
+  try{await guard(()=>API.setBeam(on,$('beamEnv').value,m,k),'กำลังบันทึก...');toast('บันทึก Beam แล้ว','ok');loadBeamUI()}catch(e){}}
+async function beamTest(){const box=$('beamTestBox');box.textContent='กำลังสร้าง QR…';
+  try{await refreshBeam();if(!BEAM.on){box.textContent='เปิดสวิตช์ ใส่คีย์ แล้วกดบันทึกก่อน';return}const q=await API.beamCreate(1);
+    box.innerHTML=`<img class="ppQr" style="background:#fff;object-fit:contain" src="data:image/png;base64,${esc(q.image)}" alt="Beam QR"><div>สร้าง QR ได้ คีย์ใช้งานได้</div>`}
+  catch(e){box.textContent='ไม่สำเร็จ: '+errMsg(e)}}
 function updatePay(){if(!payModal)return;const t=totals(),el=payModal.el,diff=Number(PAY.input||0)-t.net,has=PAY.input!=='';
   el.querySelector('#pVal').textContent=has?Number(PAY.input).toLocaleString('th-TH',{maximumFractionDigits:2})+(PAY.input.endsWith('.')?'.':''):'0';
   el.querySelector('#pChgBox').classList.toggle('short',has&&diff<0);el.querySelector('#pChgLbl').textContent=has&&diff<0?'ยังขาด':'เงินทอน';el.querySelector('#pChg').textContent=money(has?Math.abs(diff):0)}
@@ -1054,7 +1102,7 @@ function payKey(k){if(k==='⌫')PAY.input=PAY.input.slice(0,-1);else if(k==='.')
 function openPayment(){
   if(BUSY||!CART.length)return;if(!SHIFT){toast('กรุณาเปิดกะก่อนขาย','warn');shiftDialog();return}
   if(!noteNameOk()){toast('กรุณากดเลือกชื่อพนักงานก่อนชำระเงิน','warn');openCart();const el=$('noteNames');if(el){el.classList.remove('need');void el.offsetWidth;el.classList.add('need');el.scrollIntoView({block:'center',behavior:'smooth'})}return}
-  PAY={method:'QR',input:''};closeCart();const t=totals(),sh=shop();
+  PAY={method:'QR',input:'',beam:null};closeCart();const t=totals(),sh=shop();
   payModal=modal({title:'ชำระเงิน',body:`<div class="ptabs">${PAYMENTS.map(([m,ic])=>`<button class="ptab ${m==='QR'?'on':''}" data-pm="${m}"><span>${ic}</span>${m}</button>`).join('')}</div>
     <div id="payCash" class="hidden"><div class="pdisp"><div class="lbl">รับเงินมา</div><div class="val num" id="pVal">0</div>
       <div class="meta"><div><span class="lbl">ยอดที่ต้องชำระ</span><b class="num">${money(t.net)}</b></div><div class="chg" id="pChgBox" style="text-align:right"><span class="lbl" id="pChgLbl">เงินทอน</span><b class="num" id="pChg">฿0.00</b></div></div></div>
@@ -1065,7 +1113,8 @@ function openPayment(){
         <div class="muted" style="margin-top:4px">ยอดถูกล็อกไว้ ลูกค้าสแกนแล้วจ่ายได้ทันที</div>${isAdmin()?'<button class="btn" style="margin-top:12px" data-printqr><i class="fi fi-rr-print"></i> พิมพ์ QR ให้ลูกค้า</button>':''}`
       :`<div class="ic">📱</div><div class="muted">ยังไม่ได้ตั้งเลขพร้อมเพย์ (ตั้งค่า → ร้าน)</div><b class="num">${money(t.net)}</b>`}</div></div>
     <div id="payOther" class="hidden"><div class="noncash"><div class="ic">🏦</div><div class="muted" style="margin-top:6px">ตรวจสอบยอดเงินเข้า แล้วกดยืนยัน</div><b class="num">${money(t.net)}</b></div></div>`,
-    actions:[{label:'ยืนยันชำระเงิน',cls:'green',onClick:a=>{const n=totals().net;
+    actions:[{label:'ยืนยันชำระเงิน',cls:'green',onClick:async a=>{const n=totals().net;PAY.beam=null;
+      if(PAY.method==='QR'&&BEAM_PEND&&BEAM.on){if(!await ask('ยังไม่พบยอดเงินเข้า','ยืนยันว่าลูกค้าจ่ายแล้วด้วยตัวเอง? (ตรวจสลิปหรือยอดในบัญชีก่อน)','ยืนยันเอง',true))return;if(payModal!==a)return;BEAM_PEND=null}
       if(PAY.method==='เงินสด'){if(PAY.input==='')PAY.input=String(n);if(Number(PAY.input)<n){a.err('รับเงินไม่ครบ ขาด '+money(n-Number(PAY.input)));return}}a.close();checkout()}}],
     onOpen:a=>{a.el.addEventListener('click',e=>{const pm=e.target.closest('[data-pm]'),k=e.target.closest('[data-key]'),c=e.target.closest('[data-cash]');a.err('');
       if(pm){PAY.method=pm.dataset.pm;a.el.querySelectorAll('[data-pm]').forEach(b=>b.classList.toggle('on',b===pm));
@@ -1074,6 +1123,7 @@ function openPayment(){
       if(e.target.closest('[data-printqr]'))printReceipt(preBill());
       if(k)payKey(k.dataset.key);if(c){PAY.input=c.dataset.cash==='full'?String(Number(totals().net.toFixed(2))):c.dataset.cash;updatePay()}});updatePay()}});
   payModal.onClose=()=>{payModal=null};
+  if(BEAM.on&&ONLINE&&t.net>0)beamStart(payModal);
 }
 document.addEventListener('keydown',e=>{if(!payModal||PAY.method!=='เงินสด'||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
   if(/^[0-9.]$/.test(e.key))payKey(e.key);else if(e.key==='Backspace')payKey('⌫');else if(e.key==='Enter')payModal.el.querySelector('.mfoot .btn').click()});
@@ -1086,7 +1136,7 @@ async function checkout(){
   try{const now=Date.now();
     const s={billNo:nextBillNo(),ts:now,day:dayKey(now),staff:USER.name,staffId:USER.id,shiftId:SHIFT&&SHIFT.id,device:DEV.code,
       items:CART.map(c=>({id:c.id,name:c.name,qty:c.qty,price:c.price,cost:Number(prodById(c.id).cost||0),...(dpu(c)?{discount:Math.round(dpu(c)*c.qty*100)/100}:{}),total:lineTotal(c)})),
-      subtotal:t.subtotal,discount:t.discount,net:t.net,payment,paid,change:Math.max(0,paid-t.net),note:$('note').value.trim(),status:'ok'};
+      subtotal:t.subtotal,discount:t.discount,net:t.net,payment,paid,change:Math.max(0,paid-t.net),note:$('note').value.trim(),status:'ok',...(payment==='QR'&&PAY.beam?{beamCharge:PAY.beam}:{})};
     await idbPut('outbox',s);
     CART.forEach(c=>{const p=prodById(c.id);p.stock=Number(p.stock)-c.qty});cacheSave();
     resetBill();renderChips();showDone(s);
@@ -1477,7 +1527,7 @@ async function exportSalesCSV(){
 /* ======================= RECEIPT ======================= */
 function preBill(){const t=totals();return{pre:true,billNo:'-',datetime:fmtTime(Date.now()),staff:USER?USER.name:'-',items:CART.map(c=>({name:c.name,qty:c.qty,price:c.price,...(dpu(c)?{discount:Math.round(dpu(c)*c.qty*100)/100}:{}),total:lineTotal(c)})),subtotal:t.subtotal,discount:t.discount,net:t.net,payment:'QR',paid:t.net,change:0,note:$('note').value.trim()}}
 const showQR=r=>!r.noQR&&r.payment==='QR'&&ppReady()&&Number(r.net)>0;
-const receiptOf=s=>({billNo:s.billNo,datetime:fmtTime(s.ts),staff:s.staff,items:s.items,subtotal:s.subtotal,discount:s.discount,net:s.net,payment:s.payment,paid:s.paid,change:s.change,note:s.note});
+const receiptOf=s=>({billNo:s.billNo,datetime:fmtTime(s.ts),staff:s.staff,items:s.items,subtotal:s.subtotal,discount:s.discount,net:s.net,payment:s.payment,paid:s.paid,change:s.change,note:s.note,noQR:!!s.beamCharge});
 const rcShop=()=>shop().shop||'POS',rcHead=()=>String(shop().head||'').split('\n').map(x=>x.trim()).filter(Boolean),rcFoot=()=>shop().foot||'ขอบคุณค่ะ/ครับ';
 const unitOf=i=>Number(i.price??(Number(i.total||0)/Math.max(1,Number(i.qty)||1)));
 function slipHtml(r){return `${rcShop()?`<div class="c bold" style="font-size:1.25em">${esc(rcShop())}</div>`:''}<div class="c bold" style="font-size:1.2em">ใบรายการสินค้า</div><div class="c">${esc(r.datetime||fmtTime(r.ts||Date.now()))}</div><hr>
@@ -1659,7 +1709,7 @@ function loadSettingsUI(){const s=shop();$('rShop').value=s.shop||'';$('rHead').
 function sideOpen(){$('side').classList.add('open');$('sideScrim').classList.add('on')}
 function sideClose(){$('side').classList.remove('open');$('sideScrim').classList.remove('on')}
 function markSide(){document.querySelectorAll('.sideItem').forEach(b=>{const [k,v]=b.dataset.side.split(':');b.classList.toggle('on',k==='goview'?(VIEW===v&&!(VIEW==='menu')):k==='sec'?(VIEW==='menu'&&MENU_SEC===v):false)})}
-let MENU_SEC='';const SEC_NAMES={printer:'เครื่องพิมพ์',shop:'ร้าน & ใบเสร็จ',tg:'Telegram',general:'ทั่วไป'};
+let MENU_SEC='';const SEC_NAMES={beam:'Beam QR',printer:'เครื่องพิมพ์',shop:'ร้าน & ใบเสร็จ',tg:'Telegram',general:'ทั่วไป'};
 function showSec(sec){const adm=isAdmin();MENU_SEC=adm?sec:'';
   document.querySelectorAll('#v-menu [data-sec]').forEach(c=>{c.style.display=!adm||c.dataset.sec===MENU_SEC?'':'none'});
   document.querySelectorAll('#v-menu [data-home]').forEach(c=>c.style.display=MENU_SEC?'none':'');
@@ -1705,7 +1755,7 @@ function bindUI(){
       sync:async()=>{await syncNow();await refreshCloud();toast(ONLINE?'ซิงก์แล้ว':'ยังออฟไลน์',ONLINE?'ok':'warn')},
       signOut:async()=>{if(!(await ask('ออกจากระบบ?',DEMO?'กลับไปหน้าเลือกพนักงาน':'ต้องเข้าสู่ระบบใหม่ (ยูส + PIN หรืออีเมลร้าน) เพื่อใช้งาน','ออกจากระบบ',true)))return;
         if(DEMO){USER=null;sessionStorage.removeItem(KP+'p3:user');closeCart();showLock();return}signOutDevice()},
-      saveShop:saveShopUI,orders:ordersPanel,tableQR,sideOpen,sideClose,slipConnect:slipConnectUI,slipTest:()=>slipPrint(testSlip()).then(()=>toast('พิมพ์ทดสอบแล้ว','ok')).catch(e=>toast(errMsg(e),'err')),tgSave,tgTest:()=>tgTest(a.dataset.ch||'admin'),tgFind,connectPrinter,testPrint:()=>printReceipt(testReceipt()),drawer:openDrawerManual,adminProducts,adminStaff,dataTools})[a.dataset.act]?.();
+      saveShop:saveShopUI,beamSave,beamTest,orders:ordersPanel,tableQR,sideOpen,sideClose,slipConnect:slipConnectUI,slipTest:()=>slipPrint(testSlip()).then(()=>toast('พิมพ์ทดสอบแล้ว','ok')).catch(e=>toast(errMsg(e),'err')),tgSave,tgTest:()=>tgTest(a.dataset.ch||'admin'),tgFind,connectPrinter,testPrint:()=>printReceipt(testReceipt()),drawer:openDrawerManual,adminProducts,adminStaff,dataTools})[a.dataset.act]?.();
   });
   $('q').addEventListener('input',renderGrid);$('discVal').addEventListener('input',renderCart);
   $('pAuto').addEventListener('change',e=>{DEV.autoPrint=e.target.checked;saveDev()});
