@@ -495,3 +495,103 @@ language sql stable security definer set search_path = pos as $$
       ) order by p.sort, p.name) from pos.products p where p.active and (p.qr_show or not exists (select 1 from pos.products z where z.qr_show and z.active))), '[]'::jsonb));
 $$;
 notify pgrst, 'reload schema';
+
+-- ===== Beam Checkout: QR PromptPay ยืนยันยอดอัตโนมัติ (คีย์เก็บในฐานข้อมูล หน้าเว็บอ่านกลับไม่ได้) =====
+create extension if not exists http with schema extensions;
+alter table pos.secrets add column if not exists beam_on boolean default false;
+alter table pos.secrets add column if not exists beam_env text default 'playground';
+alter table pos.secrets add column if not exists beam_merchant text;
+alter table pos.secrets add column if not exists beam_key text;
+alter table pos.sales add column if not exists beam_charge text;
+create table if not exists pos.beam_charges (charge_id text primary key, amount numeric not null, status text not null default 'PENDING', created_at timestamptz not null default now());
+alter table pos.beam_charges enable row level security;
+
+create or replace function pos.beam_status() returns jsonb
+language sql stable security definer set search_path = pos as $$
+  select jsonb_build_object('on', coalesce(beam_on, false) and coalesce(beam_key, '') <> '', 'enabled', coalesce(beam_on, false),
+    'env', coalesce(beam_env, 'playground'), 'hasKey', coalesce(beam_key, '') <> '',
+    'merchant', case when pos.is_admin() then coalesce(beam_merchant, '') else '' end)
+  from pos.secrets where id = 1 and pos.is_member();
+$$;
+
+create or replace function pos.set_beam(p_on boolean, p_env text, p_merchant text, p_key text default null) returns jsonb
+language plpgsql security definer set search_path = pos as $$
+begin
+  if not pos.is_admin() then raise exception 'เฉพาะแอดมินเท่านั้น'; end if;
+  update pos.secrets set beam_on = p_on,
+    beam_env = case when p_env = 'production' then 'production' else 'playground' end,
+    beam_merchant = nullif(trim(coalesce(p_merchant, '')), ''),
+    beam_key = case when coalesce(trim(p_key), '') = '' then beam_key else trim(p_key) end
+  where id = 1;
+  return pos.beam_status();
+end $$;
+
+create or replace function pos._beam_call(p_method text, p_path text, p_body text default null) returns jsonb
+language plpgsql security definer set search_path = pos, extensions as $$
+declare s pos.secrets; r extensions.http_response; h extensions.http_header[]; url text;
+begin
+  select * into s from pos.secrets where id = 1;
+  if coalesce(s.beam_key, '') = '' or coalesce(s.beam_merchant, '') = '' then raise exception 'ยังไม่ได้ใส่คีย์ Beam'; end if;
+  url := case when s.beam_env = 'production' then 'https://api.beamcheckout.com' else 'https://playground.api.beamcheckout.com' end || p_path;
+  h := array[extensions.http_header('Authorization', 'Basic ' || replace(encode(convert_to(s.beam_merchant || ':' || s.beam_key, 'UTF8'), 'base64'), chr(10), ''))];
+  if p_method = 'POST' then h := h || extensions.http_header('x-beam-idempotency-key', gen_random_uuid()::text); end if;
+  perform extensions.http_set_curlopt('CURLOPT_TIMEOUT_MS', '6000');
+  r := extensions.http((p_method, url, h, case when p_body is null then null else 'application/json' end, p_body)::extensions.http_request);
+  if r.status < 200 or r.status >= 300 then raise exception 'Beam ตอบกลับผิดพลาด (%) %', r.status, left(coalesce(r.content, ''), 200); end if;
+  return r.content::jsonb;
+end $$;
+
+create or replace function pos.beam_create(p_amount numeric) returns jsonb
+language plpgsql security definer set search_path = pos as $$
+declare r jsonb; ref text := 'POS-' || replace(gen_random_uuid()::text, '-', ''); exp timestamptz := now() + interval '10 minutes';
+begin
+  if not pos.is_member() then raise exception 'not allowed'; end if;
+  if not exists (select 1 from pos.secrets where id = 1 and beam_on) then raise exception 'ยังไม่ได้เปิดใช้ Beam'; end if;
+  if p_amount is null or p_amount <= 0 or p_amount > 1000000 then raise exception 'ยอดเงินไม่ถูกต้อง'; end if;
+  r := pos._beam_call('POST', '/api/v1/charges', jsonb_build_object(
+    'amount', round(p_amount * 100)::bigint, 'currency', 'THB', 'referenceId', ref, 'returnUrl', 'https://alekryker.github.io/pospos/',
+    'paymentMethod', jsonb_build_object('paymentMethodType', 'QR_PROMPT_PAY',
+      'qrPromptPay', jsonb_build_object('expiryTime', to_char(exp at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'))))::text);
+  if coalesce(r->>'chargeId', '') = '' or coalesce(r->'encodedImage'->>'imageBase64Encoded', '') = '' then raise exception 'Beam ไม่ส่ง QR กลับมา'; end if;
+  insert into pos.beam_charges (charge_id, amount) values (r->>'chargeId', round(p_amount, 2));
+  return jsonb_build_object('chargeId', r->>'chargeId', 'image', r->'encodedImage'->>'imageBase64Encoded', 'expires', extract(epoch from exp) * 1000);
+end $$;
+
+create or replace function pos.beam_check(p_charge text) returns jsonb
+language plpgsql security definer set search_path = pos as $$
+declare c pos.beam_charges; r jsonb; st text;
+begin
+  if not pos.is_member() then raise exception 'not allowed'; end if;
+  select * into c from pos.beam_charges where charge_id = p_charge;
+  if not found then raise exception 'ไม่พบรายการชำระ'; end if;
+  if c.status <> 'PENDING' then return jsonb_build_object('status', c.status); end if;
+  r := pos._beam_call('GET', '/api/v1/charges/' || c.charge_id);
+  st := coalesce(r->>'status', 'PENDING');
+  if st = 'SUCCEEDED' and (r->>'amount')::numeric <> round(c.amount * 100) then st := 'FAILED'; end if;
+  if st <> 'PENDING' then update pos.beam_charges set status = st where charge_id = p_charge; end if;
+  return jsonb_build_object('status', st);
+end $$;
+
+revoke execute on function pos._beam_call(text, text, text) from public, anon, authenticated;
+revoke execute on function pos.beam_status(), pos.set_beam(boolean, text, text, text), pos.beam_create(numeric), pos.beam_check(text) from public, anon;
+grant execute on function pos.beam_status(), pos.set_beam(boolean, text, text, text), pos.beam_create(numeric), pos.beam_check(text) to authenticated;
+
+create or replace function pos.create_sale(s jsonb) returns jsonb
+language plpgsql set search_path = pos as $$
+declare it jsonb;
+begin
+  if not pos.is_member() then raise exception 'not allowed'; end if;
+  insert into pos.sales (bill_no, ts, day, staff, staff_id, shift_id, device, items, subtotal, discount, net, payment, paid, change, note, status, beam_charge)
+  values (
+    s->>'billNo', to_timestamp((s->>'ts')::numeric / 1000), (s->>'day')::date,
+    s->>'staff', s->>'staffId', s->>'shiftId', s->>'device', s->'items',
+    (s->>'subtotal')::numeric, (s->>'discount')::numeric, (s->>'net')::numeric,
+    s->>'payment', (s->>'paid')::numeric, (s->>'change')::numeric, s->>'note', 'ok', s->>'beamCharge')
+  on conflict (bill_no) do nothing;
+  if not found then return jsonb_build_object('ok', true, 'duplicate', true); end if;
+  for it in select value from jsonb_array_elements(s->'items') loop
+    update pos.products set stock = stock - (it->>'qty')::numeric, updated_at = now() where id = it->>'id';
+  end loop;
+  return jsonb_build_object('ok', true);
+end $$;
+notify pgrst, 'reload schema';
