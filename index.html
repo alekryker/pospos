@@ -248,6 +248,7 @@ main{padding-bottom:calc(104px + var(--safeB))}
 .row .grow b{display:block;font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .grow small{display:block;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .amt{font-weight:800;font-size:15px;text-align:right;white-space:nowrap}
+.row span.th{display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--sub)}
 .row .th{width:46px;height:46px;border-radius:12px;background:var(--photo);border:1px solid var(--line);flex:0 0 auto;object-fit:contain;padding:3px}
 .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--raise);color:var(--sub);vertical-align:1px}
 .tag.ok{background:var(--brandSoft);color:var(--brandText)}.tag.bad{background:var(--dangerSoft);color:var(--danger)}.tag.warn{background:var(--warnSoft);color:var(--warn)}
@@ -2046,7 +2047,7 @@ function stockMgr(tab='receive'){if(!isAdmin())return;
       const cprods=()=>{const q=S.q.trim().toLowerCase();return PRODUCTS.filter(p=>p.active!==false&&(S.cat==='*'||(S.cat==='!'?isLowP(p):p.category===S.cat))&&(!q||String(p.name).toLowerCase().includes(q)||String(p.id).toLowerCase().includes(q))).sort((x,y)=>(x.order||0)-(y.order||0))};
       const diffH=(p,v)=>{if(v===''||v==null)return '';const d=Number(v)-(Number(p.stock)||0);return d===0?'<span style="color:var(--brandText)">ตรง</span>':`<span style="color:${d>0?'var(--brandText)':'var(--danger)'}">${d>0?'+':''}${fmtQ(d)}</span>`};
       const sumTxt=()=>{const ids=Object.keys(S.counts),df=ids.filter(id=>{const p=prodById(id);return p&&Number(S.counts[id])!==(Number(p.stock)||0)}).length;return `กรอกแล้ว ${ids.length} รายการ · ต่างจากระบบ ${df} รายการ`};
-      const drawCList=()=>{const l=cprods(),more=l.length>200;E('#skList').innerHTML=(l.slice(0,200).map(p=>`<div class="row" data-skp="${esc(p.id)}"><div class="grow"><b>${esc(p.name)}</b><small>ในระบบ ${fmtQ(p.stock)}${isLowP(p)?' · <span style="color:var(--danger)">ใกล้หมด</span>':''} <span data-skd>${diffH(p,S.counts[p.id])}</span></small></div>
+      const drawCList=()=>{const l=cprods(),more=l.length>200;E('#skList').innerHTML=(l.slice(0,200).map(p=>`<div class="row" data-skp="${esc(p.id)}">${depThumb(p)}<div class="grow"><b>${esc(p.name)}</b><small>ในระบบ ${fmtQ(p.stock)}${isLowP(p)?' · <span style="color:var(--danger)">ใกล้หมด</span>':''} <span data-skd>${diffH(p,S.counts[p.id])}</span></small></div>
         <input type="number" inputmode="decimal" min="0" step="any" data-skn="${esc(p.id)}" value="${S.counts[p.id]??''}" placeholder="นับได้" style="width:100px;${numInp}"></div>`).join('')||'<div class="muted" style="text-align:center;padding:14px">ไม่พบสินค้า</div>')
         +(more?'<div class="muted" style="text-align:center;padding:8px">แสดง 200 รายการแรก — ใช้ช่องค้นหาหรือเลือกหมวดเพื่อดูเพิ่ม</div>':'')};
       const drawCount=()=>{const cats=[...new Set(PRODUCTS.map(p=>p.category||''))].filter(Boolean);
