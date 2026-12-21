@@ -618,3 +618,63 @@ do $$ begin
   begin alter publication supabase_realtime add table pos.deposits; exception when duplicate_object then null; end;
 end $$;
 notify pgrst, 'reload schema';
+
+-- ===== รายจ่าย (กำไรสุทธิ) และสต๊อก: รับสินค้าเข้า / นับสต๊อก / ประวัติ =====
+create table if not exists pos.expenses (
+  id text primary key, day date not null, category text not null default '',
+  amount numeric not null default 0, note text default '', by_name text,
+  created_at timestamptz not null default now()
+);
+create index if not exists pos_expenses_day on pos.expenses (day);
+create table if not exists pos.stock_moves (
+  id text primary key, ts timestamptz not null default now(),
+  product_id text not null, product_name text default '',
+  kind text not null,                       -- receive = รับเข้า · count = นับสต๊อก
+  qty numeric not null default 0,           -- ส่วนที่เปลี่ยน (+/-)
+  stock_before numeric default 0, stock_after numeric default 0,
+  unit_cost numeric default 0, note text default '', by_name text
+);
+create index if not exists pos_stock_moves_ts on pos.stock_moves (ts desc);
+do $$
+declare t text;
+begin
+  foreach t in array array['expenses','stock_moves'] loop
+    execute format('alter table pos.%I enable row level security', t);
+    execute format('drop policy if exists pos_members_all on pos.%I', t);
+    execute format('create policy pos_members_all on pos.%I for all to authenticated using (pos.is_member()) with check (pos.is_member())', t);
+    execute format('grant select, insert, update, delete on pos.%I to authenticated', t);
+    begin execute format('alter publication supabase_realtime add table pos.%I', t); exception when duplicate_object then null; end;
+  end loop;
+end $$;
+
+-- รับเข้า (บวกสต๊อก + อัปเดตต้นทุนได้) / นับสต๊อก (ตั้งค่าตามที่นับ) ทำในครั้งเดียว ส่งซ้ำไม่ซ้ำซ้อน
+create or replace function pos.stock_apply(p_moves jsonb) returns jsonb
+language plpgsql set search_path = pos as $$
+declare m jsonb; v_before numeric; v_after numeric; v_qty numeric; v_kind text; n int := 0;
+begin
+  if not pos.is_member() then raise exception 'not allowed'; end if;
+  for m in select * from jsonb_array_elements(p_moves) loop
+    if exists (select 1 from pos.stock_moves where id = m->>'id') then continue; end if;
+    v_kind := m->>'kind';
+    select stock into v_before from pos.products where id = m->>'productId' for update;
+    if not found then continue; end if;
+    v_before := coalesce(v_before, 0);
+    if v_kind = 'receive' then
+      v_qty := (m->>'qty')::numeric; v_after := v_before + v_qty;
+    elsif v_kind = 'count' then
+      v_after := (m->>'counted')::numeric; v_qty := v_after - v_before;
+    else raise exception 'bad kind'; end if;
+    update pos.products set stock = v_after, updated_at = now(),
+      cost = case when v_kind = 'receive' and coalesce((m->>'setCost')::boolean, false) and coalesce((m->>'unitCost')::numeric, 0) > 0
+                  then (m->>'unitCost')::numeric else cost end
+      where id = m->>'productId';
+    insert into pos.stock_moves (id, ts, product_id, product_name, kind, qty, stock_before, stock_after, unit_cost, note, by_name)
+    values (m->>'id', now(), m->>'productId', coalesce(m->>'productName', ''), v_kind, v_qty, v_before, v_after,
+            coalesce((m->>'unitCost')::numeric, 0), coalesce(m->>'note', ''), m->>'by');
+    n := n + 1;
+  end loop;
+  return jsonb_build_object('ok', true, 'applied', n);
+end $$;
+revoke execute on function pos.stock_apply(jsonb) from public, anon;
+grant execute on function pos.stock_apply(jsonb) to authenticated;
+notify pgrst, 'reload schema';
