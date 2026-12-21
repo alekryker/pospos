@@ -392,6 +392,7 @@ html{zoom:.9}
 .dep h5 b{font-size:15.5px}.dep .meta{display:block;font-size:12px;color:var(--sub);margin:4px 0 8px}
 .dep .btns .btn{height:42px;font-size:14px;min-width:110px}
 .depLog{font-size:13px;border-left:3px solid var(--line2);padding:2px 0 8px 10px;margin-bottom:6px}.depLog small{display:block;color:var(--sub)}
+.dcSave{position:sticky;bottom:calc(84px + var(--safeB));z-index:5;margin-top:12px;padding:12px 14px;border-radius:20px;background:var(--card);border:1px solid var(--line2);box-shadow:var(--shadowLg)}
 .imgPick .pv.empty{display:grid;place-items:center;color:var(--mute);font-size:28px;padding:0}
 </style>
 </head>
@@ -404,6 +405,7 @@ html{zoom:.9}
   <button class="sideItem" data-goview="sell" data-side="goview:sell"><span><i class="fi fi-rr-shopping-cart"></i></span>ขายสินค้า</button>
   <button class="sideItem" data-goview="bills" data-side="goview:bills"><span><i class="fi fi-rr-receipt"></i></span>บิลขาย</button>
   <button class="sideItem" data-goview="dep" data-side="goview:dep"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 2h4v4.5c0 1.2 3 2.3 3 5V20a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8.5c0-2.7 3-3.8 3-5z"/><path d="M7 14h10"/></svg></span>ฝากเหล้า</button>
+  <button class="sideItem" data-goview="dcount" data-side="goview:dcount"><span><i class="fi fi-rr-list-check"></i></span>นับสต๊อกรายวัน</button>
   <button class="sideItem" data-goview="report" data-side="goview:report"><span><i class="fi fi-rr-chart-histogram"></i></span>รายงาน</button>
   <div class="sideLbl">หลังบ้าน</div>
   <button class="sideItem" data-act="adminProducts" data-side="act:adminProducts"><span><i class="fi fi-rr-box-open"></i></span>สินค้า</button>
@@ -488,6 +490,14 @@ html{zoom:.9}
     </div>
   </section>
 
+  <section class="view" id="v-dcount">
+    <div class="page">
+      <div class="h2">นับสต๊อกรายวัน<span class="sp"></span><span class="tag" id="dcDay"></span></div>
+      <div class="seg full" id="dcSeg" style="margin-bottom:12px"><button data-dctab="today" class="on">นับวันนี้</button><button data-dctab="hist">ย้อนหลัง</button></div>
+      <div id="dcBody"></div>
+    </div>
+  </section>
+
   <section class="view" id="v-report">
     <div class="page">
       <div class="h2">รายงาน<span class="sp"></span><input type="date" id="dashDate" class="dateIn"></div>
@@ -526,6 +536,7 @@ html{zoom:.9}
           <button class="tile" data-act="adminProducts"><span><i class="fi fi-rr-box-open"></i></span><b>สินค้า</b><small>ราคา สต๊อก รูป</small></button>
           <button class="tile" data-act="stockMgr"><span><i class="fi fi-rr-boxes"></i></span><b>สต๊อก</b><small>รับของเข้า นับสต๊อก</small></button>
           <button class="tile" data-act="adminStaff"><span><i class="fi fi-rr-users-alt"></i></span><b>พนักงาน</b><small>ยูส PIN สิทธิ์</small></button>
+          <button class="tile" data-goview="dcount"><span><i class="fi fi-rr-list-check"></i></span><b>นับสต๊อกรายวัน</b><small>นับตอนปิดร้าน</small></button>
           <button class="tile" data-goview="report"><span><i class="fi fi-rr-chart-histogram"></i></span><b>รายงาน</b><small>ยอดขายรายคน</small></button>
           <button class="tile" data-goview="bills"><span><i class="fi fi-rr-receipt"></i></span><b>บิลขาย</b><small>ดู ยกเลิก พิมพ์ซ้ำ</small></button>
           <button class="tile" data-sec-go="printer"><span><i class="fi fi-rr-print"></i></span><b>เครื่องพิมพ์</b><small>USB บลูทูธ ลิ้นชัก</small></button>
@@ -685,6 +696,7 @@ const LocalAPI={
   async listExpenses(a,b){return local.get('expenses',[]).filter(e=>e.day>=a&&e.day<=b).sort((x,y)=>y.day.localeCompare(x.day)||y.createdAt-x.createdAt)},
   async saveExpense(e){const l=local.get('expenses',[]);l.push({...e,createdAt:Date.now()});local.set('expenses',l)},
   async deleteExpense(id){local.set('expenses',local.get('expenses',[]).filter(e=>e.id!==id))},
+  async listMovesBetween(a,b,kind){return local.get('moves',[]).filter(m=>m.ts>=a&&m.ts<b&&(!kind||m.kind===kind))},
   async listMoves(n=200){return local.get('moves',[]).slice().sort((x,y)=>y.ts-x.ts).slice(0,n)},
   async stockApply(moves){const ps=local.get('products',[]),L=local.get('moves',[]);let n=0;
     moves.forEach(m=>{if(L.some(x=>x.id===m.id))return;const p=ps.find(x=>x.id===m.productId);if(!p)return;const b=Number(p.stock)||0;let a,q;
@@ -762,6 +774,7 @@ const CloudAPI={
   async listExpenses(a,b){return chk(await sb.from('expenses').select('*').gte('day',a).lte('day',b).order('day',{ascending:false}).order('created_at',{ascending:false}).limit(1000)).map(db2exp)},
   async saveExpense(e){chk(await sb.from('expenses').insert({id:e.id,day:e.day,category:e.category,amount:e.amount,note:e.note||'',by_name:e.by||null}))},
   async deleteExpense(id){chk(await sb.from('expenses').delete().eq('id',id))},
+  async listMovesBetween(a,b,kind){let q=sb.from('stock_moves').select('*').gte('ts',iso(a)).lt('ts',iso(b));if(kind)q=q.eq('kind',kind);return chk(await q.order('ts',{ascending:false}).limit(3000)).map(db2move)},
   async listMoves(n=200){return chk(await sb.from('stock_moves').select('*').order('ts',{ascending:false}).limit(n)).map(db2move)},
   async stockApply(moves){return chk(await sb.rpc('stock_apply',{p_moves:moves}))},
   async saveShop(d){chk(await sb.from('settings').upsert({id:1,data:d,updated_at:iso(Date.now())}))},
@@ -951,6 +964,7 @@ async function refreshCloud(){
   try{const d=await API.loadAll();
     const sid=USER&&USER.id;applyData(d);if(sid){const u=STAFF.find(x=>x.id===sid);if(!u||!u.active){if(USER.userId)signOutDevice('บัญชีนี้ถูกปิดใช้งาน');else{USER=null;showLock()}return}USER=u}
     setOnline(true);CART=CART.filter(c=>prodById(c.id));renderAll();if(VIEW==='bills')renderBills();if(VIEW==='report')renderReport();
+    if(VIEW==='dcount'&&DC.tab==='today'&&$('dcList')&&!(document.activeElement&&document.activeElement.matches&&document.activeElement.matches('[data-dcn],#dcQ')))dcDrawList();
   }catch(e){if(isNetErr(e))setOnline(false);else console.warn(e)}
 }
 /* ===== ออเดอร์จาก QR ที่โต๊ะ ===== */
@@ -1797,7 +1811,7 @@ function showSec(sec){const adm=isAdmin();MENU_SEC=adm?sec:'';
   document.querySelectorAll('#v-menu [data-home]').forEach(c=>c.style.display=MENU_SEC?'none':'');
   $('secBack').classList.toggle('hidden',!MENU_SEC);$('secTitle').textContent=SEC_NAMES[MENU_SEC]||'';window.scrollTo(0,0);markSide()}
 function setView(v){VIEW=v;if(v==='menu')setTimeout(()=>showSec(''),0);setTimeout(markSide,0);document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('#nav [data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
-  if(v!=='sell')closeCart();if(v==='bills'){renderHeld();renderBills()}if(v==='report')renderReport();if(v==='dep')renderDeposits();if(v==='menu'){renderSync();if(isAdmin())loadTgUI()}renderCart();window.scrollTo(0,0)}
+  if(v!=='sell')closeCart();if(v==='bills'){renderHeld();renderBills()}if(v==='report')renderReport();if(v==='dep')renderDeposits();if(v==='dcount')renderDCount();if(v==='menu'){renderSync();if(isAdmin())loadTgUI()}renderCart();window.scrollTo(0,0)}
 function renderAll(){loadSettingsUI();renderChips();renderGrid();renderCart();renderHeld();renderShift();updatePrinterUI()}
 let MINUS_AT=0,MINUS_ID='';
 // ปุ่มลบบนการ์ด: ทำงานทันทีที่นิ้วแตะ (กันมือถือนับเป็นการแตะการ์ดแล้วเพิ่มสินค้า)
@@ -2084,6 +2098,61 @@ function stockMgr(tab='receive'){if(!isAdmin())return;
         const ct=t.closest('[data-skcat]');if(ct){S.cat=ct.dataset.skcat;drawCount();return}
         if(t.closest('[data-skcsave]')){saveCount();return}
         const hk=t.closest('[data-skh]');if(hk){S.hk=hk.dataset.skh;drawHist()}})}})}
+
+/* ===== นับสต๊อกรายวัน (เมนูแยก ใช้ได้ทุกคน): นับตอนปิดร้าน เทียบกับยอดในระบบ แจ้ง Telegram ===== */
+const DC={tab:'today',cat:'?',q:'',counts:{},done:{}};
+const dayStartMs=k=>new Date(k+'T00:00:00').getTime();
+const diffHtml=(p,v)=>{if(v===''||v==null)return '';const d=Number(v)-(Number(p.stock)||0);return d===0?'<span style="color:var(--brandText)">ตรง</span>':`<span style="color:${d>0?'var(--brandText)':'var(--danger)'}">${d>0?'+':''}${fmtQ(d)}</span>`};
+async function dcLoadDone(){const a=dayStartMs(dayKey(Date.now()));DC.done={};
+  try{(await API.listMovesBetween(a,a+864e5,'count')).sort((x,y)=>x.ts-y.ts).forEach(m=>{DC.done[m.productId]=m})}catch(e){}}
+async function renderDCount(){if(!USER)return;$('dcDay').textContent=fmtDay(dayKey(Date.now()));
+  document.querySelectorAll('#dcSeg [data-dctab]').forEach(b=>b.classList.toggle('on',b.dataset.dctab===DC.tab));
+  if(DC.tab==='today'){await dcLoadDone();dcDrawToday()}else dcDrawHist()}
+const dcProducts=()=>{const q=DC.q.trim().toLowerCase();return PRODUCTS.filter(p=>p.active!==false&&(DC.cat==='*'||(DC.cat==='?'?!DC.done[p.id]:DC.cat==='!'?isLowP(p):p.category===DC.cat))&&(!q||String(p.name).toLowerCase().includes(q)||String(p.id).toLowerCase().includes(q))).sort((x,y)=>(x.order||0)-(y.order||0))};
+function dcProg(){const act=PRODUCTS.filter(p=>p.active!==false),dn=act.filter(p=>DC.done[p.id]).length,pend=Object.keys(DC.counts).length;
+  $('dcProg').textContent=`${dn} / ${act.length} รายการ`;$('dcBar').style.width=(act.length?dn/act.length*100:0)+'%';
+  const ids=Object.keys(DC.counts),df=ids.filter(id=>{const p=prodById(id);return p&&Number(DC.counts[id])!==(Number(p.stock)||0)}).length;
+  $('dcSum').textContent=pend?`กรอกแล้ว ${pend} รายการ · ต่างจากระบบ ${df} รายการ`:'ยังไม่ได้กรอก — กรอกจำนวนที่นับได้จริงแล้วกดบันทึก'}
+function dcDrawList(){const l=dcProducts(),more=l.length>300;
+  $('dcList').innerHTML=(l.slice(0,300).map(p=>{const d=DC.done[p.id];
+    return `<div class="row" data-dcp="${esc(p.id)}">${depThumb(p)}<div class="grow"><b>${esc(p.name)}</b><small>ในระบบ ${fmtQ(p.stock)}${isLowP(p)?' · <span style="color:var(--danger)">ใกล้หมด</span>':''} <span data-dcd>${diffHtml(p,DC.counts[p.id])}</span>${d?` · <span style="color:var(--brandText)">✓ นับแล้ว ${new Date(d.ts).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})} (${fmtQ(d.after)})</span>`:''}</small></div>
+      <input type="number" inputmode="decimal" min="0" step="any" data-dcn="${esc(p.id)}" value="${DC.counts[p.id]??''}" placeholder="นับได้" style="width:100px;height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--bg2);padding:0 10px;font-size:15px;text-align:right;min-width:0"></div>`}).join('')
+    ||`<div class="muted" style="text-align:center;padding:18px">${DC.cat==='?'&&!DC.q?'นับครบทุกรายการแล้ววันนี้ 🎉':'ไม่พบสินค้า'}</div>`)+(more?'<div class="muted" style="text-align:center;padding:8px">แสดง 300 รายการแรก — ใช้ช่องค้นหาหรือเลือกหมวดเพื่อดูเพิ่ม</div>':'');dcProg()}
+function dcDrawToday(){const cats=[...new Set(PRODUCTS.map(p=>p.category||''))].filter(Boolean);
+  $('dcBody').innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;font-weight:800"><span>นับแล้ววันนี้</span><span id="dcProg"></span></div>
+      <div style="height:8px;border-radius:8px;background:var(--raise);margin-top:8px;overflow:hidden"><div id="dcBar" style="height:100%;background:var(--grad);width:0;transition:width .2s"></div></div></div>
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="dcQ" type="search" placeholder="ค้นหาสินค้า" value="${esc(DC.q)}" autocomplete="off"></div>
+    <div class="chips" id="dcCats">${[['?','ยังไม่ได้นับ'],['*','ทั้งหมด'],['!','⚠ ใกล้หมด/หมด'],...cats.map(c=>[c,c])].map(([k,n])=>`<button class="chip ${DC.cat===k?'on':''}" data-dccat="${esc(k)}">${esc(n)}</button>`).join('')}</div>
+    <div class="card" style="padding:4px 16px"><div id="dcList"></div></div>
+    <div class="dcSave"><div class="muted" id="dcSum" style="margin-bottom:8px"></div><button class="btn green block" type="button" data-dcsave>บันทึกผลนับวันนี้</button></div>`;dcDrawList()}
+async function dcDrawHist(){$('dcBody').innerHTML='<div class="muted">กำลังโหลด...</div>';let l;
+  try{l=(await API.listMoves(1000)).filter(m=>m.kind==='count')}catch(e){$('dcBody').innerHTML=`<div class="card muted">${isNetErr(e)?'ออฟไลน์ — ต้องต่อเน็ตเพื่อดูประวัติ':esc(errMsg(e))}</div>`;return}
+  const g={};l.forEach(m=>{const k=dayKey(m.ts);(g[k]=g[k]||[]).push(m)});const days=Object.keys(g).sort().reverse().slice(0,30);
+  $('dcBody').innerHTML=days.length?days.map(k=>{const ms=g[k],df=ms.filter(m=>m.qty!==0),who=[...new Set(ms.map(m=>m.by).filter(Boolean))].join(', '),n=new Set(ms.map(m=>m.productId)).size;
+    return `<div class="card"><h4>${fmtDay(k)}<span class="sp"></span><span class="tag ${df.length?'warn':'ok'}">${df.length?'ต่าง '+df.length+' รายการ':'ตรงทุกรายการ'}</span></h4>
+      <div class="muted" style="margin-bottom:6px">นับ ${n} รายการ${who?' · โดย '+esc(who):''}</div>
+      ${df.sort((a,b)=>a.ts-b.ts).map(m=>`<div class="row"><div class="grow"><b>${esc(m.productName)}</b><small>${fmtQ(m.before)} → ${fmtQ(m.after)} · ${new Date(m.ts).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})}</small></div><div class="amt num" style="color:${m.qty<0?'var(--danger)':'var(--brandText)'}">${m.qty>0?'+':''}${fmtQ(m.qty)}</div></div>`).join('')}</div>`}).join(''):'<div class="card muted" style="text-align:center;padding:24px">ยังไม่มีประวัติการนับ</div>'}
+async function dcSave(){const ids=Object.keys(DC.counts).filter(id=>prodById(id));if(!ids.length){toast('ยังไม่ได้กรอกจำนวนที่นับ','warn');return}
+  if(ids.some(id=>!(Number(DC.counts[id])>=0))){toast('จำนวนที่นับต้องไม่ติดลบ','warn');return}
+  const diffs=ids.map(id=>({p:prodById(id),c:Number(DC.counts[id])})).map(x=>({...x,d:x.c-(Number(x.p.stock)||0)})).filter(x=>x.d!==0);
+  if(!(await ask('บันทึกผลนับวันนี้?',`${ids.length} รายการ · ต่างจากในระบบ ${diffs.length} รายการ\nสต๊อกจะถูกปรับเป็นตามที่นับ`,'บันทึก')))return;
+  const day=dayKey(Date.now()),moves=ids.map(id=>({id:uid(),kind:'count',productId:id,productName:prodById(id).name,counted:Number(DC.counts[id]),note:'นับรายวัน '+day,by:USER.name}));
+  try{await guard(()=>API.stockApply(moves),'กำลังบันทึกผลนับ...')}catch(e){return}
+  await stockReload();DC.counts={};
+  notifyTg(`📋 <b>นับสต๊อกรายวัน ${fmtDay(day)}</b> · ${tgEsc(shop().shop||'POS')}\nโดย ${tgEsc(USER.name)} · นับ ${ids.length} รายการ · ต่างจากระบบ ${diffs.length} รายการ`+
+    (diffs.length?'\n'+diffs.slice(0,25).map(x=>`• ${tgEsc(x.p.name)}: ${fmtQ(x.p.stock)} → ${fmtQ(x.c)} (${x.d>0?'+':''}${fmtQ(x.d)})`).join('\n')+(diffs.length>25?`\n…และอีก ${diffs.length-25} รายการ`:''):'\n✅ ตรงทุกรายการ'),'admin');
+  if(diffs.length)modal({title:'สรุปผลนับ — มีส่วนต่าง',body:`<p class="muted" style="margin-bottom:6px">นับ ${ids.length} รายการ · ต่างจากระบบ ${diffs.length} รายการ (ปรับสต๊อกให้แล้ว)</p>`+
+    diffs.map(x=>`<div class="row">${depThumb(x.p)}<div class="grow"><b>${esc(x.p.name)}</b><small>ระบบเดิม ${fmtQ(x.c-x.d)} → นับได้ ${fmtQ(x.c)}</small></div><div class="amt num" style="color:${x.d<0?'var(--danger)':'var(--brandText)'}">${x.d>0?'+':''}${fmtQ(x.d)}</div></div>`).join(''),actions:[{label:'ปิด',cls:'green',onClick:a=>a.close()}]});
+  else toast('บันทึกแล้ว — นับตรงทุกรายการ','ok');
+  renderDCount()}
+$('v-dcount').addEventListener('input',e=>{const t=e.target;
+  if(t.id==='dcQ'){DC.q=t.value;dcDrawList();return}
+  if(t.matches('[data-dcn]')){const id=t.dataset.dcn,p=prodById(id);if(t.value==='')delete DC.counts[id];else DC.counts[id]=t.value;
+    t.closest('.row').querySelector('[data-dcd]').innerHTML=diffHtml(p,t.value);dcProg()}});
+$('v-dcount').addEventListener('click',e=>{const t=e.target;
+  const tb=t.closest('[data-dctab]');if(tb){DC.tab=tb.dataset.dctab;renderDCount();return}
+  const ct=t.closest('[data-dccat]');if(ct){DC.cat=ct.dataset.dccat;dcDrawToday();return}
+  if(t.closest('[data-dcsave]'))dcSave()});
 
 /* ======================= DEMO ======================= */
 async function seedDemo(){
