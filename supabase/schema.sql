@@ -595,3 +595,26 @@ begin
   return jsonb_build_object('ok', true);
 end $$;
 notify pgrst, 'reload schema';
+
+-- ===== ฝากเหล้า: บันทึกขวดที่ลูกค้าฝากไว้ ปริมาณคงเหลือ (%) สถานะ และผู้ดูแลรายการ =====
+create table if not exists pos.deposits (
+  id text primary key,
+  no bigint generated always as identity,
+  customer text not null, phone text default '',
+  items jsonb not null default '[]'::jsonb,          -- [{k,id,name,image,level,qty}] level = % คงเหลือ 0-100
+  note text default '', status text not null default 'active',   -- active = ฝากอยู่ · done = รับคืนแล้ว
+  expires date,
+  created_at timestamptz not null default now(), created_by text,
+  updated_at timestamptz not null default now(), updated_by text,
+  log jsonb not null default '[]'::jsonb              -- [{t,by,act,txt}]
+);
+create unique index if not exists pos_deposits_no on pos.deposits (no);
+create index if not exists pos_deposits_status on pos.deposits (status, updated_at desc);
+alter table pos.deposits enable row level security;
+drop policy if exists pos_deposits_member on pos.deposits;
+create policy pos_deposits_member on pos.deposits for all to authenticated using (pos.is_member()) with check (pos.is_member());
+grant select, insert, update, delete on pos.deposits to authenticated;
+do $$ begin
+  begin alter publication supabase_realtime add table pos.deposits; exception when duplicate_object then null; end;
+end $$;
+notify pgrst, 'reload schema';
