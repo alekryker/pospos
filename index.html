@@ -1942,7 +1942,14 @@ async function depCanvas(d,paper=DEV.paper){
   const rule=()=>{y+=2;for(let i=M;i<W-M;i+=10)x.fillRect(i,y,6,2);y+=10};
   if(rcShop())center(rcShop(),F+4,true);center('ใบฝากเหล้า',F+8,true);center('#'+d.no,F+30,true);rule();
   lr('ลูกค้า',d.customer,F+2,true);if(d.phone)lr('โทร',d.phone);lr('วันที่ฝาก',fmtTime(d.createdAt));lr('ฝากได้ถึง',fmtDay(d.expires),F,true);lr('ผู้ดูแล',d.createdBy||'-');rule();
-  d.items.forEach(i=>lr(i.name,`${i.level}% × ${i.qty}`,F+2,true));rule();if(d.note){center('หมายเหตุ: '+d.note);rule()}
+  const BH=W===384?150:190,bs=BH/240,BP=new Path2D(BOT_PATH),tx0=M+100*bs+22;
+  d.items.forEach((i,n)=>{if(n)rule();const y0=y;x.save();x.translate(M,y0);x.scale(bs,bs);
+    x.save();x.clip(BP);const ly=BOT_BOT-(BOT_BOT-BOT_TOP)*i.level/100;x.fillRect(0,ly,100,BOT_BOT-ly+4);x.restore();
+    x.lineWidth=3/bs;x.strokeStyle='#000';x.stroke(BP);x.lineWidth=2/bs;
+    [0,25,50,75,100].forEach(k=>{const ty=BOT_BOT-(BOT_BOT-BOT_TOP)*k/100;x.beginPath();x.moveTo(86,ty);x.lineTo(k%50?94:100,ty);x.stroke()});x.restore();
+    let ty=y0+6;font(F+2,true);x.textAlign='left';wrapText(x,i.name,W-tx0-M).forEach(l=>{x.fillText(l,tx0,ty);ty+=F+10});
+    font(F+26,true);x.fillText(i.level+'%',tx0,ty+4);ty+=F+36;font(F,false);x.fillText('คงเหลือ · จำนวน '+i.qty+' ขวด',tx0,ty);ty+=F+8;
+    y=Math.max(y0+BH,ty)+10});rule();if(d.note){center('หมายเหตุ: '+d.note);rule()}
   center('กรุณาแสดงใบนี้เมื่อมารับขวด',F-4);y+=20;
   const out=document.createElement('canvas');out.width=W;out.height=Math.ceil(y);const o=out.getContext('2d',{alpha:false,willReadFrequently:true});o.fillStyle='#fff';o.fillRect(0,0,W,out.height);o.drawImage(c,0,0);return out}
 function printImageDialog(url){const old=$('depPrintFrame');if(old)old.remove();const w=Number(DEV.paper)===58?'48mm':'72mm';
