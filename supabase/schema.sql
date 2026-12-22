@@ -1088,7 +1088,7 @@ begin
   if not exists (select 1 from pos.staff where id = m.sid and role = 'ADMIN') then raise exception 'เฉพาะเจ้าของร้านเท่านั้น'; end if;
   if nx ? 'lat' and nx ->> 'lat' is not null and ((nx ->> 'lat')::float8 not between -90 and 90 or (nx ->> 'lng')::float8 not between -180 and 180) then raise exception 'พิกัดไม่ถูกต้อง'; end if;
   if nx ? 'radius' and ((nx ->> 'radius')::numeric < 10 or (nx ->> 'radius')::numeric > 2000) then raise exception 'รัศมีต้อง 10–2000 เมตร'; end if;
-  if coalesce((nx ->> 'enabled')::boolean, false) and (coalesce(nx ->> 'lat', (pos._att_cfg()) ->> 'lat') is null) then raise exception 'ตั้งพิกัดร้านก่อนเปิดระบบลงเวลา'; end if;
+  if coalesce((nx ->> 'enabled')::boolean, false) and ((pos._att_cfg() || nx) ->> 'lat' is null or (pos._att_cfg() || nx) ->> 'lng' is null) then raise exception 'ตั้งพิกัดร้านก่อนเปิดระบบลงเวลา'; end if;
   select cfg into cur from pos.att_config where id = 1;
   update pos.att_config set cfg = coalesce(cur, '{}'::jsonb) || nx || case when nx ? 'notify' then jsonb_build_object('notify', coalesce(cur -> 'notify', '{}'::jsonb) || (nx -> 'notify')) else '{}'::jsonb end, updated_at = now() where id = 1;
   perform pos._att_audit(m.sid, m.sname, 'config_save', 'config', p_reason, jsonb_build_object('before', cur, 'after', nx));
@@ -1356,13 +1356,13 @@ begin
   return coalesce((select jsonb_agg(to_jsonb(a) order by a.id desc) from (select * from pos.att_audit order by id desc limit least(greatest(p_limit, 1), 500)) a), '[]'::jsonb);
 end $$;
 
--- ---------- ตรวจและแจ้งเตือนเอง: ลืมลงเวลาออก / ขาดงาน / สรุปประจำวัน (เรียกจากเครื่องผู้จัดการที่เปิดอยู่ ไม่ต้องใช้ cron) ----------
+-- ---------- ตรวจและแจ้งเตือนเอง: ลืมลงเวลาออก / ขาดงาน / สรุปประจำวัน (เรียกจากเครื่องใดก็ได้ที่เปิด POS อยู่ ไม่คืนข้อมูลใคร ไม่ต้องใช้ cron) ----------
 create or replace function pos.att_sweep(p_actor text, p_pin text) returns jsonb
 language plpgsql security definer set search_path = pos as $$
 declare m record; c jsonb := pos._att_cfg(); r record; p pos.att_plans; w record; sent int := 0; today date := pos._att_today(); y date := pos._att_today() - 1;
   n_in int; n_late int; n_abs int; mins bigint; wage numeric; tot int; est jsonb; lines text := ''; sname text; rr pos.att_records; v_end timestamptz;
 begin
-  select * into m from pos._att_mgr(p_actor, p_pin);
+  select * into m from pos._att_who(p_actor, p_pin);
   if not coalesce((c ->> 'enabled')::boolean, false) then return jsonb_build_object('ok', true, 'sent', 0); end if;
   for rr in select * from pos.att_records where clock_out is null loop
     select name into sname from pos.staff where id = rr.staff_id;
@@ -1420,6 +1420,7 @@ end $$;
 grant execute on function pos._att_sale_ok(text, bigint) to authenticated;
 grant execute on function pos._att_cfg() to authenticated;
 
+alter table pos.sales add column if not exists beam_charge text;
 -- ขายต้องอยู่ในกะ (ตรวจฝั่ง Backend เฉพาะเมื่อเปิดระบบลงเวลา) ที่เหลือเหมือนเดิมทุกอย่าง
 create or replace function pos.create_sale(s jsonb) returns jsonb
 language plpgsql set search_path = pos as $$

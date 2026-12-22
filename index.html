@@ -352,6 +352,20 @@ main{padding-bottom:calc(104px + var(--safeB))}
 .pinDots i.f{background:var(--accentInk);border-color:var(--accentInk)}
 .pinDots.shake{animation:shake .35s}
 @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+/* ลงเวลาทำงาน */
+.tag.warn{background:var(--warnSoft);color:var(--warn)}.tag.bad{background:var(--dangerSoft);color:var(--danger)}
+.attGate{display:flex;flex-direction:column;gap:12px}.attWho{display:flex;align-items:center;gap:12px;justify-content:center}.attWho b{display:block;font-size:17px}.attWho small{color:var(--sub);font-size:13px}
+.attClock{text-align:center;margin:4px 0 10px}.attClock b{display:block;font-size:40px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1.2}.attClock small{color:var(--sub);font-size:13px}
+.gpsBox{border:1px solid var(--line2);background:var(--bg2);border-radius:18px;padding:12px 14px;text-align:center}
+.gpsBox .gs{font-size:13.5px;font-weight:700;display:flex;gap:8px;align-items:center;justify-content:center}.gpsBox .gs i{width:9px;height:9px;border-radius:50%;background:currentColor;flex:0 0 auto}
+.gpsBox .gd{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}.gpsBox small{font-size:12px}
+.gpsBox.ok .gs{color:var(--brandText)}.gpsBox.warn .gs{color:var(--warn)}.gpsBox.bad .gs{color:var(--danger)}
+#attPill{flex:0 0 auto;color:var(--brandText);background:var(--brandSoft)}#attPill b{font-variant-numeric:tabular-nums}@media (max-width:700px){#attPill i,#attPill .wd,#attPill .sec{display:none}}
+#v-att .tag+.tag,.modal .tag+.tag{margin-left:4px}
+#v-att .row .grow b,#v-att .row .grow small{white-space:normal}
+.stats.four{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.plT{table-layout:fixed;border-collapse:separate;border-spacing:4px;width:100%;min-width:640px;font-size:12px}.plT th{font-size:12px;color:var(--sub);font-weight:700}.plT th small{display:block}.plT .plN{text-align:left;min-width:92px}.plT .plN small{display:block;color:var(--sub)}
+.plT .plc{height:46px;text-align:center;border-radius:12px;background:var(--bg2);border:1px solid var(--line);cursor:pointer;font-weight:700;line-height:1.35}.plT .plc.k-work{background:var(--brandSoft);color:var(--brandText)}.plT .plc.k-leave{background:var(--warnSoft);color:var(--warn)}.plT .plc.k-off,.plT .plc.k-holiday{color:var(--sub);background:var(--raise)}
 .gerr{min-height:20px;margin-bottom:6px;text-align:center;font-size:13px;font-weight:600;color:var(--danger)}
 .toast{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:50%;z-index:120;max-width:90vw;transform:translate(-50%,-24px);opacity:0;pointer-events:none;padding:12px 18px;border-radius:16px;background:var(--accentInk);color:var(--bg);font-size:14px;font-weight:600;text-align:center;box-shadow:var(--shadowLg);transition:.25s}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -407,6 +421,7 @@ html{zoom:.9}
   <button class="sideItem" data-goview="dep" data-side="goview:dep"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 2h4v4.5c0 1.2 3 2.3 3 5V20a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8.5c0-2.7 3-3.8 3-5z"/><path d="M7 14h10"/></svg></span>ฝากเหล้า</button>
   <button class="sideItem" data-goview="dcount" data-side="goview:dcount"><span><i class="fi fi-rr-list-check"></i></span>นับสต๊อกรายวัน</button>
   <button class="sideItem" data-goview="report" data-side="goview:report"><span><i class="fi fi-rr-chart-histogram"></i></span>รายงาน</button>
+  <button class="sideItem" data-goview="att" data-side="goview:att"><span><i class="fi fi-rr-clock"></i></span>ลงเวลาทำงาน</button>
   <div class="sideLbl">หลังบ้าน</div>
   <button class="sideItem" data-act="adminProducts" data-side="act:adminProducts"><span><i class="fi fi-rr-box-open"></i></span>สินค้า</button>
   <button class="sideItem" data-act="stockMgr" data-side="act:stockMgr"><span><i class="fi fi-rr-boxes"></i></span>สต๊อก</button>
@@ -426,6 +441,7 @@ html{zoom:.9}
   <div class="sp"></div>
   <button class="pill hidden" id="syncPill" data-act="sync"><span class="dot"></span><span>ซิงก์</span></button>
   <button class="pill orderPill hidden" id="orderPill" data-act="orders"><i class="fi fi-rr-bell"></i><span>ออเดอร์</span><b id="orderN">0</b></button>
+  <button class="pill on hidden" id="attPill" data-act="attStatus" title="กำลังทำงาน"><i class="fi fi-rr-clock"></i><span class="wd" id="attPillW">กำลังทำงาน</span><b><span id="attPillT">00:00</span><span class="sec" id="attPillS">:00</span></b></button>
   <button class="pill" id="shiftPill" data-act="shift"><span class="dot"></span><span>กะ</span></button>
   <button class="pill adminOnly" id="printerPill" data-act="goPrinter"><span class="dot"></span><span>เครื่องพิมพ์</span></button>
   <button class="iconBtn" data-act="theme" title="สลับธีม" id="themeBtn"></button>
@@ -521,6 +537,13 @@ html{zoom:.9}
     </div>
   </section>
 
+  <section class="view" id="v-att">
+    <div class="page">
+      <div class="h2">ลงเวลาทำงาน<span class="sp"></span><span class="seg hidden" id="attScope"></span></div>
+      <div id="attBody"></div>
+    </div>
+  </section>
+
   <section class="view" id="v-menu">
     <div class="page">
       <div class="card userCard">
@@ -529,6 +552,7 @@ html{zoom:.9}
         <div class="ucBtns"><button class="mini" data-act="lock">สลับพนักงาน</button>
         <button class="mini" style="color:var(--danger)" data-act="signOut">ออกจากระบบ</button></div>
       </div>
+      <button class="btn block" data-goview="att" id="attMenuBtn" style="margin-bottom:12px"><i class="fi fi-rr-clock"></i> ลงเวลาทำงาน · ตารางงาน · ค่าแรง</button>
       <div class="secBack hidden" id="secBack"><button class="btn" data-sec-go="">‹ กลับหน้าหลังบ้าน</button><b id="secTitle"></b></div>
       <div class="card adminOnly" data-home>
         <h4>หลังบ้าน (เจ้าของร้าน)</h4>
@@ -783,6 +807,7 @@ const CloudAPI={
   async beamCreate(amount){return chk(await sb.rpc('beam_create',{p_amount:amount}))},
   async beamCheck(id){return chk(await sb.rpc('beam_check',{p_charge:id}))},
   async createSale(s){return chk(await sb.rpc('create_sale',{s}))},
+  async att(fn,args){return chk(await sb.rpc(fn,args))},
   async voidSale(no,reason,by){const r=chk(await sb.rpc('void_sale',{p_bill:no,p_reason:reason,p_by:by}));if(!r||!r.ok)throw new Error((r&&r.error)||'ยกเลิกไม่สำเร็จ')},
   async salesBetween(a,b){const out=[];for(let f=0;;f+=1000){const d=chk(await sb.from('sales').select('*').gte('day',a).lte('day',b).order('ts').range(f,f+999));out.push(...d.map(db2sale));if(d.length<1000)break}return out},
   async getSale(no){const d=chk(await sb.from('sales').select('*').eq('bill_no',no).maybeSingle());return d&&db2sale(d)},
@@ -855,7 +880,7 @@ function applyTheme(){let t=DEV.theme||'light';if(t==='auto')t=matchMedia('(pref
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(DEV.theme==='auto')applyTheme()})}catch(e){}
 
 /* ======================= CONNECT / LOGIN ======================= */
-function gate(html){$('gbox').innerHTML=html;$('gate').classList.remove('hidden')}
+function gate(html){if(!USER)attStop();$('gbox').innerHTML=html;$('gate').classList.remove('hidden')}
 const LOGO=()=>`<div class="logo"><img class="brandImg big" src="icons/logo-wide.png" alt="SLAY"></div>`;
 function sbConfig(){const c=local.get('sb',null);return SB_URL&&SB_KEY?{url:SB_URL,key:SB_KEY}:c}
 function showConnect(msg=''){
@@ -935,7 +960,7 @@ function loginAs(s){
   $('uName').textContent=s.name;$('uRole').textContent=(s.role==='ADMIN'?'ผู้ดูแลระบบ':'แคชเชียร์')+' · เครื่อง '+DEV.code;$('uAvatar').textContent=s.name.charAt(0).toUpperCase();
   document.querySelectorAll('.adminOnly').forEach(x=>x.classList.toggle('hidden',!isAdmin()));
   setTimeout(refreshOrders,800);document.body.classList.toggle('hasSide',isAdmin());if(!isAdmin())sideClose();
-  if(!isAdmin()&&VIEW==='report')setView('sell');renderAll();showSec('');markSide();refreshBeam();if(isAdmin()){loadBeamUI();loadTgUI();setTimeout(keepImages,2500);setTimeout(slipPump,1500)}updateSlipUI&&updateSlipUI();
+  if(VIEW==='att'||(!isAdmin()&&VIEW==='report'))setView('sell');renderAll();showSec('');markSide();refreshBeam();if(isAdmin()){loadBeamUI();loadTgUI();setTimeout(keepImages,2500);setTimeout(slipPump,1500)}updateSlipUI&&updateSlipUI();attAfterLogin();
 }
 /* ย้ายรูปสินค้าที่เป็นลิงก์ภายนอก (เช่น go.pospos.co / Drive) มาเก็บใน Supabase Storage ถาวร — ทำเองเบื้องหลังเมื่อแอดมินเข้าใช้ */
 let IMG_BUSY=false;const IMG_FAIL=new Set();
@@ -1026,7 +1051,7 @@ async function syncNow(){
   if(SYNCING)return;SYNCING=true;
   try{
     const box=(await idbAll('outbox')).sort((a,b)=>a.ts-b.ts);
-    for(const s of box){try{await API.createSale(s);await idbDel('outbox',s.billNo);setOnline(true)}catch(e){if(isNetErr(e)){setOnline(false);break}console.warn('sync sale',e);toast('ส่งบิล '+s.billNo+' ไม่สำเร็จ: '+errMsg(e),'err');break}}
+    for(const s of box){try{await API.createSale(s);await idbDel('outbox',s.billNo);setOnline(true)}catch(e){if(isNetErr(e)){setOnline(false);break}console.warn('sync sale',e);if(/ลงเวลาเข้างาน/.test(errMsg(e))){toast('บิล '+s.billNo+' ขายนอกเวลางาน — เก็บไว้ในเครื่อง ให้ผู้จัดการแก้เวลางานแล้วกดซิงก์','err');attCheck();continue}toast('ส่งบิล '+s.billNo+' ไม่สำเร็จ: '+errMsg(e),'err');break}}
     let q=local.get('tgq',[]);
     while(q.length){const it=typeof q[0]==='string'?{m:q[0],c:'admin'}:q[0];try{await API.notify(it.m,it.c)}catch(e){if(isNetErr(e))break;console.warn('notify',e)}q.shift();local.set('tgq',q)}
   }finally{SYNCING=false;renderSync()}
@@ -1811,7 +1836,7 @@ function showSec(sec){const adm=isAdmin();MENU_SEC=adm?sec:'';
   document.querySelectorAll('#v-menu [data-home]').forEach(c=>c.style.display=MENU_SEC?'none':'');
   $('secBack').classList.toggle('hidden',!MENU_SEC);$('secTitle').textContent=SEC_NAMES[MENU_SEC]||'';window.scrollTo(0,0);markSide()}
 function setView(v){VIEW=v;if(v==='menu')setTimeout(()=>showSec(''),0);setTimeout(markSide,0);document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('#nav [data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
-  if(v!=='sell')closeCart();if(v==='bills'){renderHeld();renderBills()}if(v==='report')renderReport();if(v==='dep')renderDeposits();if(v==='dcount')renderDCount();if(v==='menu'){renderSync();if(isAdmin())loadTgUI()}renderCart();window.scrollTo(0,0)}
+  if(v!=='sell')closeCart();if(v==='bills'){renderHeld();renderBills()}if(v==='report')renderReport();if(v==='dep')renderDeposits();if(v==='dcount')renderDCount();if(v==='att')renderAtt();if(v==='menu'){renderSync();if(isAdmin())loadTgUI()}renderCart();window.scrollTo(0,0)}
 function renderAll(){loadSettingsUI();renderChips();renderGrid();renderCart();renderHeld();renderShift();updatePrinterUI()}
 let MINUS_AT=0,MINUS_ID='';
 // ปุ่มลบบนการ์ด: ทำงานทันทีที่นิ้วแตะ (กันมือถือนับเป็นการแตะการ์ดแล้วเพิ่มสินค้า)
@@ -1851,7 +1876,7 @@ function bindUI(){
       sync:async()=>{await syncNow();await refreshCloud();toast(ONLINE?'ซิงก์แล้ว':'ยังออฟไลน์',ONLINE?'ok':'warn')},
       signOut:async()=>{if(!(await ask('ออกจากระบบ?',DEMO?'กลับไปหน้าเลือกพนักงาน':'ต้องเข้าสู่ระบบใหม่ (ยูส + PIN หรืออีเมลร้าน) เพื่อใช้งาน','ออกจากระบบ',true)))return;
         if(DEMO){USER=null;sessionStorage.removeItem(KP+'p3:user');closeCart();showLock();return}signOutDevice()},
-      saveShop:saveShopUI,depNew:()=>depEdit(),depSettings,stockMgr:()=>stockMgr(),expMgr,beamSave,beamTest,orders:ordersPanel,tableQR,sideOpen,sideClose,slipConnect:slipConnectUI,slipTest:()=>slipPrint(testSlip()).then(()=>toast('พิมพ์ทดสอบแล้ว','ok')).catch(e=>toast(errMsg(e),'err')),tgSave,tgTest:()=>tgTest(a.dataset.ch||'admin'),tgFind,connectPrinter,testPrint:()=>printReceipt(testReceipt()),drawer:openDrawerManual,adminProducts,adminStaff,dataTools})[a.dataset.act]?.();
+      saveShop:saveShopUI,depNew:()=>depEdit(),depSettings,stockMgr:()=>stockMgr(),expMgr,attStatus,beamSave,beamTest,orders:ordersPanel,tableQR,sideOpen,sideClose,slipConnect:slipConnectUI,slipTest:()=>slipPrint(testSlip()).then(()=>toast('พิมพ์ทดสอบแล้ว','ok')).catch(e=>toast(errMsg(e),'err')),tgSave,tgTest:()=>tgTest(a.dataset.ch||'admin'),tgFind,connectPrinter,testPrint:()=>printReceipt(testReceipt()),drawer:openDrawerManual,adminProducts,adminStaff,dataTools})[a.dataset.act]?.();
   });
   $('q').addEventListener('input',renderGrid);$('discVal').addEventListener('input',renderCart);
   $('pAuto').addEventListener('change',e=>{DEV.autoPrint=e.target.checked;saveDev()});
@@ -2153,6 +2178,356 @@ $('v-dcount').addEventListener('click',e=>{const t=e.target;
   const tb=t.closest('[data-dctab]');if(tb){DC.tab=tb.dataset.dctab;renderDCount();return}
   const ct=t.closest('[data-dccat]');if(ct){DC.cat=ct.dataset.dccat;dcDrawToday();return}
   if(t.closest('[data-dcsave]'))dcSave()});
+
+/* ======================= ลงเวลาทำงาน (Attendance & Payroll) ======================= */
+/* ข้อมูลทั้งหมดอยู่ที่ฐานข้อมูล ตรวจสิทธิ์/GPS/เวลา ที่ Backend (ฟังก์ชัน att_*) — หน้านี้แค่แสดงผลและส่งคำขอ */
+const ATT={st:null,off:0,cache:local.get('attc',{}),tick:null,sweepT:null,tab:'today',mtab:'ov',scope:'me',f:{q:'',state:'',job:''},wk:null,pay:null,payRows:[]};
+const bkk=(ts,o)=>new Date(ts).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',...o});
+const tHM=ts=>ts?bkk(ts,{hour:'2-digit',minute:'2-digit',hour12:false}):'-';
+const tDM=ts=>ts?bkk(ts,{day:'numeric',month:'short'}):'-';
+const durTxt=m=>`${Math.floor(Math.max(0,m)/60)} ชม. ${String(Math.round(Math.max(0,m)%60)).padStart(2,'0')} น.`;
+const srvNow=()=>Date.now()+ATT.off;
+const bkkDay=(t=srvNow())=>new Date(t+7*36e5).toISOString().slice(0,10);
+const dtLocal=ts=>new Date(ts+7*36e5).toISOString().slice(0,16);
+const addDays=(d,n)=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const monthOf=d=>d.slice(0,7);const monthRange=ym=>{const [y,m]=ym.split('-').map(Number);return [ym+'-01',ym+'-'+String(new Date(y,m,0).getDate()).padStart(2,'0')]};
+const wdName=d=>new Date(d+'T00:00:00Z').toLocaleDateString('th-TH',{weekday:'short',timeZone:'UTC'});
+const PAYT={daily:'รายวัน',hourly:'รายชั่วโมง',monthly:'เงินเดือน'};
+const ITEMK={bonus:'โบนัส',commission:'ค่าคอมมิชชัน',advance:'เงินเบิกล่วงหน้า',tip:'ทิป',service:'Service Charge',deduction:'หักอื่นๆ'};
+const PLANK={work:'ทำงาน',off:'วันหยุด',leave:'ลางาน',holiday:'หยุดนักขัตฤกษ์'};
+const REQK={fix_time:'ขอแก้ไขเวลา',forgot:'แจ้งลืมลงเวลา',leave:'ขอลางาน',ot:'ขอ OT'};
+const STATEK={working:['ok','กำลังทำงาน'],out:['','ออกงานแล้ว'],not_in:['warn','ยังไม่เข้างาน'],absent:['bad','ขาดงาน'],off:['','หยุด'],leave:['','ลางาน']};
+async function attRpc(fn,args={}){if(!USER)throw new Error('ยังไม่ได้เข้าสู่ระบบ');
+  const id=/^(admin_|payroll_|sweep)/.test(fn)?{p_actor:USER.id,p_pin:USER.pinHash||''}:{p_staff:USER.id,p_pin:USER.pinHash||''};
+  return API.att('att_'+fn,{...id,...args})}
+async function attLoad(){const s=await attRpc('state');ATT.st=s;ATT.off=s.now-Date.now();
+  ATT.cache[USER.id]={enabled:s.enabled,exempt:s.exempt,open:s.open?s.open.id:null,openIn:s.open?Date.parse(s.open.clock_in):0,at:Date.now()};local.set('attc',ATT.cache);return s}
+const attNeeded=s=>s&&s.enabled&&!s.exempt;
+/* ---------- GPS ---------- */
+const GPS={watch:null,fix:null,err:null};
+const haversine=(a,b,c,d)=>{const R=6371000,r=x=>x*Math.PI/180,h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(h)))};
+const gpsErr=e=>e&&e.code===1?'ไม่ได้อนุญาตให้ใช้ตำแหน่ง (GPS) — เปิดสิทธิ์ตำแหน่งของเบราว์เซอร์/แอป แล้วกด "ตรวจสอบตำแหน่งใหม่"':e&&e.code===3?'หาตำแหน่งไม่ทัน ลองตรวจสอบตำแหน่งใหม่':'หาตำแหน่งไม่ได้ ตรวจสอบว่าเปิด GPS ของเครื่องแล้ว';
+function gpsStop(){if(GPS.watch!=null&&navigator.geolocation)navigator.geolocation.clearWatch(GPS.watch);GPS.watch=null}
+function gpsStart(cb,keep){gpsStop();GPS.cb=cb;if(!keep)GPS.fix=null;GPS.err=null;
+  if(!navigator.geolocation){GPS.err={code:0,msg:'เครื่องนี้ไม่รองรับ GPS'};cb();return}
+  GPS.watch=navigator.geolocation.watchPosition(p=>{GPS.fix={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy,ts:p.timestamp};GPS.err=null;cb()},e=>{GPS.err={code:e.code,msg:gpsErr(e)};cb()},{enableHighAccuracy:true,maximumAge:0,timeout:20000})}
+const gpsOnce=()=>new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error('เครื่องนี้ไม่รองรับ GPS'));
+  navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy,ts:p.timestamp}),e=>rej(new Error(gpsErr(e))),{enableHighAccuracy:true,maximumAge:0,timeout:20000})});
+function gpsEval(cfg){const r={ok:false,lvl:'warn',txt:'กำลังค้นหาตำแหน่ง...',dist:null,acc:null};
+  if(!navigator.onLine){r.lvl='bad';r.txt='ไม่มีอินเทอร์เน็ต — ลงเวลาไม่ได้';return r}
+  if(cfg.lat==null||cfg.lng==null){r.lvl='bad';r.txt='ร้านยังไม่ได้ตั้งพิกัด — แจ้งเจ้าของร้านให้ตั้งค่าที่หลังบ้าน';return r}
+  if(GPS.err&&!GPS.fix){r.lvl='bad';r.txt=GPS.err.msg;return r}
+  if(!GPS.fix)return r;
+  const d=haversine(GPS.fix.lat,GPS.fix.lng,Number(cfg.lat),Number(cfg.lng));r.dist=Math.round(d);r.acc=Math.round(GPS.fix.acc);
+  if(GPS.fix.acc>Number(cfg.max_acc)){r.lvl='warn';r.txt=`GPS ไม่แม่นยำ (±${r.acc} ม.) — กด "ตรวจสอบตำแหน่งใหม่"`;return r}
+  if(d>Number(cfg.radius)){r.lvl='bad';r.txt=`อยู่นอกพื้นที่ร้าน (อนุญาตภายใน ${cfg.radius} ม.)`;return r}
+  r.ok=true;r.lvl='ok';r.txt='อยู่ในพื้นที่ร้าน';return r}
+/* แผงสถานะ GPS แบบเรียลไทม์ (เฉพาะตอนเปิดหน้านี้) */
+function gpsPanel(el,cfg,onChange){const draw=()=>{const r=gpsEval(cfg);el.className='gpsBox '+r.lvl;
+    el.innerHTML=`<div class="gs"><i></i>${esc(r.txt)}</div><div class="gd">${r.dist!=null?r.dist+' ม.':'--'}</div><small class="muted">ห่างจากร้าน${r.acc!=null?' · ความแม่นยำ ±'+r.acc+' ม.':''} · รัศมีที่อนุญาต ${esc(cfg.radius)} ม.</small>`;onChange&&onChange(r)};
+  const on=()=>draw();window.addEventListener('online',on);window.addEventListener('offline',on);gpsStart(draw);draw();const t=setInterval(draw,2000);
+  return{recheck:()=>gpsStart(draw),stop:()=>{clearInterval(t);gpsStop();window.removeEventListener('online',on);window.removeEventListener('offline',on)},ok:()=>gpsEval(cfg).ok}}
+/* ปิดตัวติดตามก่อนอ่านใหม่ — บางเครื่องที่อยู่นิ่งจะไม่ส่งค่าใหม่ถ้ามีตัวติดตามค้างอยู่ */
+async function gpsFresh(){const cb=GPS.cb;gpsStop();try{const f=await gpsOnce();GPS.fix=f;return f}finally{if(cb&&(AG||document.querySelector('.modal .gpsBox')))gpsStart(cb,true)}}
+async function attDoClock(action,cfg){ // ใช้ตำแหน่งล่าสุดจากหน้านี้ถ้ายังสด ไม่งั้นอ่าน GPS ใหม่
+  const x=GPS.fix,f=x&&Date.now()-x.ts<Math.min(20,Number(cfg.max_age_s)||30)*1000*.8?x:await gpsFresh();
+  return attRpc('clock',{p_action:action,p_lat:f.lat,p_lng:f.lng,p_acc:f.acc,p_age_ms:Math.max(0,Date.now()-f.ts),p_device:DEV.code})}
+/* ---------- หน้าลงเวลา (เต็มจอ ล็อก POS จนกว่าจะลงเวลา) ---------- */
+let AG=null;
+function attGateStop(){if(AG){AG.gps&&AG.gps.stop();clearInterval(AG.t);AG=null}}
+function attHideGate(){attGateStop();$('gate').classList.add('hidden')}
+function attGateMsg(t,retry){attGateStop();gate(`${LOGO()}<p class="lead">${esc(t)}</p>${retry?'<button class="btn green block" id="agRt" style="margin-bottom:8px">ลองใหม่</button>':''}<button class="btn block" id="agSw">สลับพนักงาน</button>`);
+  $('agSw').onclick=attGateSwitch;if(retry)$('agRt').onclick=()=>attAfterLogin()}
+function attGateSwitch(){attGateStop();if(USER&&USER.userId)signOutDevice();else{USER=null;sessionStorage.removeItem(KP+'p3:user');closeCart();showLock()}}
+function attShowGate(note){attGateStop();const s=ATT.st,u=USER,cfg=s.cfg,pl=(s.plans||[]).filter(p=>p.kind==='work'&&p.start_t).map(p=>({...p,gap:Math.abs(Date.parse(p.day+'T'+p.start_t+'+07:00')-srvNow())})).filter(p=>p.gap<12*36e5).sort((a,b)=>a.gap-b.gap)[0];
+  gate(`${LOGO()}<div class="attGate"><div class="attWho"><span class="avatar">${esc(u.name.charAt(0).toUpperCase())}</span><div><b>${esc(u.name)}</b><small>${esc(s.job||(u.role==='ADMIN'?'แอดมิน':'แคชเชียร์'))}</small></div></div>
+    <div class="attClock"><b id="agTime">--:--:--</b><small id="agDate"></small></div>
+    ${pl?`<div class="muted" style="text-align:center">กะของคุณ ${esc(pl.start_t.slice(0,5))} – ${esc(pl.end_t.slice(0,5))}${pl.job?' · '+esc(pl.job):''}</div>`:''}
+    ${note?`<div class="gerr" style="margin:0">${esc(note)}</div>`:''}
+    <div class="gpsBox" id="agGps"></div><div class="gerr hidden" id="agErr" style="margin:0"></div>
+    <button class="btn green block" id="agGo" disabled><i class="fi fi-rr-clock"></i> ลงเวลาและเริ่มงาน</button>
+    <button class="btn block" id="agRe"><i class="fi fi-rr-location-crosshairs"></i> ตรวจสอบตำแหน่งใหม่</button>
+    <button class="btn block" id="agSw">สลับพนักงาน</button></div>`);
+  AG={};const tickC=()=>{const n=srvNow();$('agTime').textContent=bkk(n,{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});$('agDate').textContent=bkk(n,{weekday:'long',day:'numeric',month:'long',year:'numeric'})};tickC();AG.t=setInterval(tickC,1000);
+  AG.gps=gpsPanel($('agGps'),cfg,r=>{const b=$('agGo');if(b)b.disabled=!r.ok||AG.busy});
+  $('agRe').onclick=()=>AG.gps.recheck();$('agSw').onclick=attGateSwitch;
+  $('agGo').onclick=async()=>{if(AG.busy)return;AG.busy=true;$('agGo').disabled=true;$('agGo').textContent='กำลังบันทึกเวลา...';$('agErr').classList.add('hidden');
+    try{const r=await attDoClock('in',cfg);await attLoad();attHideGate();attSetup(ATT.st);setView('sell');toast(r.already?'คุณลงเวลาไว้แล้ว':'ลงเวลาเข้างานเรียบร้อย','ok')}
+    catch(e){if(!AG)return;AG.busy=false;$('agGo').innerHTML='<i class="fi fi-rr-clock"></i> ลงเวลาและเริ่มงาน';const m=$('agErr');m.textContent=(isNetErr(e)?'ไม่มีอินเทอร์เน็ต — ':'')+errMsg(e);m.classList.remove('hidden');$('agGo').disabled=!AG.gps.ok()}}}
+/* หลังล็อกอิน / รีเฟรช: ถามเซิร์ฟเวอร์ว่าอยู่ในกะหรือไม่ · ไม่ผ่าน = ล็อก POS ไว้ */
+async function attAfterLogin(){ATT.st=null;attPillOff();clearInterval(ATT.sweepT);clearInterval(ATT.chkT);if(!API.att||!USER)return;
+  const id=USER.id,cc=ATT.cache[id],must=cc&&cc.enabled&&!cc.exempt;
+  if(must||(!cc&&!isAdmin()))attGateMsg('กำลังตรวจสอบเวลางาน...');
+  let s;try{s=await attLoad()}catch(e){
+    if(!USER||USER.id!==id)return;
+    if(!must){attHideGate();if(!isNetErr(e))console.warn('att',e);attWatch();return}
+    if(isNetErr(e)&&cc.open){attHideGate();attPillOn({clock_in:new Date(cc.openIn).toISOString()});attWatch();return} // อยู่ในกะแล้วเน็ตหลุด: ขายต่อได้ บิลถูกตรวจอีกครั้งตอนซิงก์
+    attGateMsg(isNetErr(e)?'ไม่มีอินเทอร์เน็ต — ต้องต่ออินเทอร์เน็ตเพื่อลงเวลาเข้างาน':'ตรวจสอบเวลางานไม่ได้: '+errMsg(e),true);return}
+  if(!USER||USER.id!==id)return;
+  if(!attNeeded(s)||s.open){attHideGate();attSetup(s)}else attShowGate()}
+function attSetup(s){ATT.st=s;if(s.open)attPillOn(s.open);else attPillOff();attWatch();
+  clearInterval(ATT.sweepT);if(s.enabled){const sw=()=>USER&&attRpc('sweep').catch(()=>{});setTimeout(sw,4000);ATT.sweepT=setInterval(sw,10*60*1000)}}
+/* เช็กซ้ำทุก 1 นาทีและตอนกลับมาที่แอป: ถูกปิดกะจากหลังบ้าน/เครื่องอื่น หรือเพิ่งเปิดระบบ = ล็อกทันที */
+async function attCheck(){if(!API.att||!USER||AG||ATT.chk||!navigator.onLine)return;const id=USER.id;ATT.chk=true;
+  try{const s=await attLoad();if(!USER||USER.id!==id||AG)return;
+    if(attNeeded(s)&&!s.open){document.querySelectorAll('.modal').forEach(m=>m.remove());attPillOff();attShowGate('คุณยังไม่ได้อยู่ในกะทำงาน กรุณาลงเวลาเข้างาน')}
+    else if(s.open){if(ATT.inMs!==Date.parse(s.open.clock_in))attPillOn(s.open)}else attPillOff();
+  }catch(e){}finally{ATT.chk=false}}
+function attStop(){attGateStop();attPillOff();clearInterval(ATT.sweepT);clearInterval(ATT.chkT);ATT.st=null}
+function attWatch(){clearInterval(ATT.chkT);ATT.chkT=setInterval(attCheck,60000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&USER&&$('gate').classList.contains('hidden'))attCheck()});
+/* ---------- สถานะขณะทำงาน (Header) ---------- */
+function attPillOn(open){const p=$('attPill');p.classList.remove('hidden');const inMs=Date.parse(open.clock_in);ATT.inMs=inMs;
+  const f=()=>{const m=Math.max(0,Math.floor((srvNow()-inMs)/1000));$('attPillT').textContent=`${String(Math.floor(m/3600)).padStart(2,'0')}:${String(Math.floor(m%3600/60)).padStart(2,'0')}`;$('attPillS').textContent=':'+String(m%60).padStart(2,'0')};$('attPillW').textContent='กำลังทำงาน · เข้า '+tHM(inMs);f();clearInterval(ATT.tick);ATT.tick=setInterval(f,1000)}
+function attPillOff(){clearInterval(ATT.tick);ATT.inMs=0;const p=$('attPill');p&&p.classList.add('hidden')}
+function attStatus(){if(!ATT.st||!ATT.st.open)return;const o=ATT.st.open;let gp=null;
+  const m=modal({title:'กำลังทำงาน',body:`<div class="attClock"><b id="asDur">--</b><small>เข้างาน ${esc(tHM(o.clock_in))} · ${esc(tDM(o.clock_in))}</small></div>
+    <div class="row"><div class="grow"><b>${esc(USER.name)}</b><small>${esc(ATT.st.job||'')}</small></div><span class="tag ok">กำลังทำงาน</span></div>
+    ${o.late_min>0?`<div class="muted" style="margin:6px 0">มาสาย ${o.late_min} นาที</div>`:''}
+    <div class="gpsBox" id="asGps" style="margin-top:10px"></div>`,
+    actions:[{label:'ปิด',onClick:a=>a.close()},{label:'<i class="fi fi-rr-exit"></i> ลงเวลาออกงาน',cls:'red',onClick:a=>{a.close();attClockOut()}}],
+    onOpen:a=>{const f=()=>{const e=a.el.querySelector('#asDur');if(e)e.textContent=durTxt((srvNow()-ATT.inMs)/60000)};f();const t=setInterval(f,1000);a.onClose=()=>{clearInterval(t);gp&&gp.stop()};
+      gp=gpsPanel(a.el.querySelector('#asGps'),ATT.st.cfg)}})}
+async function attClockOut(){const o=ATT.st&&ATT.st.open;if(!o)return;const pend=(CART.length?1:0)+getHeld().length;let gp=null,busy=false;
+  modal({title:'ลงเวลาออกงาน',body:`<div class="attClock"><b>${esc(durTxt((srvNow()-ATT.inMs)/60000))}</b><small>เข้างาน ${esc(tHM(o.clock_in))} · ออกงาน ${esc(tHM(srvNow()))}</small></div>
+    ${pend?`<div class="gerr" style="margin:0 0 10px">⚠️ ยังมีบิลที่ไม่เสร็จ ${CART.length?'(บิลปัจจุบัน) ':''}${getHeld().length?getHeld().length+' บิลที่พักไว้':''} — เมื่อออกงานจะขายต่อไม่ได้ ควรเคลียร์ก่อน</div>`:''}
+    <div class="gpsBox" id="coGps"></div><p class="muted" style="margin-top:10px">เมื่อกดยืนยัน ระบบจะปิดสิทธิ์ใช้งาน POS ของคุณทันที</p>`,
+    actions:[{label:'ยกเลิก',onClick:a=>a.close()},{label:'ยืนยันออกงาน',cls:'red',onClick:async a=>{if(busy)return;
+      if(pend&&!(await ask('มีบิลที่ยังไม่เสร็จ','ออกงานแล้วจะขายต่อไม่ได้ ยืนยันออกงานเลยหรือไม่?','ออกงาน',true)))return;busy=true;
+      try{await guard(()=>attDoClock('out',ATT.st.cfg),'กำลังบันทึกเวลาออก...')}catch(e){busy=false;return}
+      a.close();toast('ลงเวลาออกงานเรียบร้อย','ok');ATT.st=null;attPillOff();attGateSwitch()}}],
+    onOpen:a=>{a.onClose=()=>gp&&gp.stop();const btn=a.el.querySelector('.mfoot .btn.red');btn.disabled=true;
+      gp=gpsPanel(a.el.querySelector('#coGps'),ATT.st.cfg,r=>{btn.disabled=!r.ok});
+      const re=document.createElement('button');re.className='btn';re.innerHTML='<i class="fi fi-rr-location-crosshairs"></i> ตรวจสอบตำแหน่งใหม่';re.onclick=()=>gp.recheck();a.el.querySelector('.mfoot').prepend(re)}})}
+/* ---------- หน้า "ลงเวลาทำงาน" (พนักงาน = ดูของตัวเอง · ผู้จัดการ = หลังบ้าน) ---------- */
+const tagH=(c,t)=>`<span class="tag ${c}">${esc(t)}</span>`;
+const recTags=r=>(r.late_min>0?tagH('warn','สาย '+r.late_min+' น.'):'')+(r.early_min>0?tagH('warn','ออกก่อน '+r.early_min+' น.'):'')+(r.ot_min>0?tagH(r.ot_approved?'ok':'warn','OT '+r.ot_min+' น.'+(r.ot_approved?'':' (รออนุมัติ)')):'')+(r.manual||r.edited?tagH('','แก้ไขโดยผู้จัดการ'):'')+(!r.clock_out?tagH('ok','กำลังทำงาน'):'');
+async function renderAtt(){if(!USER)return;const el=$('attBody');el.innerHTML='<div class="muted">กำลังโหลด...</div>';
+  try{await attLoad()}catch(e){el.innerHTML=`<div class="card muted">${isNetErr(e)?'ออฟไลน์ — ต้องต่ออินเทอร์เน็ตเพื่อดูข้อมูลลงเวลา':esc(errMsg(e))}</div>`;return}
+  const s=ATT.st,mgr=s.mgr,me=!s.exempt;if(!me&&ATT.scope==='me')ATT.scope=mgr?'mg':'me';if(!mgr)ATT.scope='me';
+  $('attScope').innerHTML=mgr&&me?`<button data-atscope="me" class="${ATT.scope==='me'?'on':''}">ของฉัน</button><button data-atscope="mg" class="${ATT.scope==='mg'?'on':''}">หลังบ้าน</button>`:'';$('attScope').classList.toggle('hidden',!(mgr&&me));
+  if(ATT.scope==='mg')return mgRender();
+  if(!me){el.innerHTML='<div class="card muted" style="text-align:center;padding:24px">บัญชีนี้ไม่ต้องลงเวลาทำงาน</div>';return}
+  if(!s.enabled){el.innerHTML='<div class="card muted" style="text-align:center;padding:24px">ระบบลงเวลาทำงานปิดใช้งานอยู่</div>';return}
+  const tabs=[['today','วันนี้'],['hist','ประวัติ'],['pay','ค่าแรง'],['req','คำขอ']];
+  el.innerHTML=`<div class="seg full" id="attTabs" style="margin-bottom:12px">${tabs.map(([k,n])=>`<button data-attab="${k}" class="${ATT.tab===k?'on':''}">${n}</button>`).join('')}</div><div id="attPane"></div>`;
+  await ({today:meToday,hist:meHist,pay:mePay,req:meReq})[ATT.tab]()}
+const myData=async(from,to)=>attRpc('my',{p_from:from,p_to:to});
+async function meToday(){const today=bkkDay(),[a,b]=monthRange(monthOf(today)),d=await myData(a,b),o=ATT.st.open,recs=d.records.filter(r=>r.clock_out),mins=recs.reduce((t,r)=>t+(r.work_min||0),0);
+  const up=d.plans.filter(p=>p.day>=today).slice(0,10);
+  $('attPane').innerHTML=`<div class="card"><div class="row" style="border:0"><div class="grow"><b style="font-size:18px">${o?'กำลังทำงาน':'ยังไม่ได้ลงเวลา'}</b><small>${o?`เข้างาน ${esc(tHM(o.clock_in))} · ${esc(tDM(o.clock_in))}`:'—'}</small></div>${o?'<button class="btn red" data-act="attStatus">ลงเวลาออก</button>':''}</div></div>
+    <div class="stats"><div class="stat"><small>ชั่วโมงสะสมเดือนนี้</small><b class="num">${esc(durTxt(mins))}</b></div><div class="stat"><small>วันทำงาน</small><b class="num">${d.est.days}</b></div>
+      <div class="stat"><small>มาสาย</small><b class="num">${d.est.late_count} ครั้ง</b></div><div class="stat"><small>ค่าแรงประมาณ (เดือนนี้)</small><b class="num">${money0(d.est.net)}</b></div></div>
+    <div class="card"><h4>ตารางงานที่กำลังมาถึง</h4>${up.length?up.map(p=>`<div class="row"><div class="grow"><b>${esc(wdName(p.day))} ${esc(fmtDay(p.day))}</b><small>${p.kind==='work'?esc(p.start_t.slice(0,5))+' – '+esc(p.end_t.slice(0,5))+(p.job?' · '+esc(p.job):''):esc(PLANK[p.kind])+(p.note?' · '+esc(p.note):'')}</small></div>${tagH(p.kind==='work'?'ok':'',PLANK[p.kind])}</div>`).join(''):'<div class="muted">ยังไม่มีตารางงาน</div>'}</div>`}
+async function meHist(){const ym=ATT.hm||monthOf(bkkDay());ATT.hm=ym;const [a,b]=monthRange(ym),d=await myData(a,b);
+  $('attPane').innerHTML=`<div style="display:flex;gap:8px;margin-bottom:10px;align-items:center"><input type="month" id="attHm" class="dateIn" value="${ym}"><span class="sp" style="flex:1"></span><button class="mini green" data-atforgot>แจ้งลืมลงเวลา</button></div>
+    <div class="card">${d.records.length?d.records.map(r=>{const pend=d.requests.some(q=>q.status==='pending'&&q.payload&&q.payload.record_id===r.id);
+      return `<div class="row"><div class="grow"><b>${esc(wdName(r.work_day))} ${esc(fmtDay(r.work_day))} · ${esc(tHM(r.clock_in))} – ${esc(r.clock_out?tHM(r.clock_out):'…')}</b><small>${r.clock_out?esc(durTxt(r.work_min||0)):'กำลังทำงาน'}</small><div style="margin-top:4px">${recTags(r)}</div></div>
+      ${r.clock_out?`<div style="display:flex;flex-direction:column;gap:6px"><button class="mini" data-atfix="${esc(r.id)}" ${pend?'disabled':''}>ขอแก้ไข</button>${r.ot_min>0&&!r.ot_approved?`<button class="mini green" data-atot="${esc(r.id)}">ขอ OT</button>`:''}</div>`:''}</div>`}).join(''):'<div class="muted">ไม่มีประวัติในเดือนนี้</div>'}</div>`;
+  ATT.recs=Object.fromEntries(d.records.map(r=>[r.id,r]))}
+async function mePay(){const ym=ATT.pm||monthOf(bkkDay());ATT.pm=ym;const [a,b]=monthRange(ym),d=await myData(a,b),e=d.est;
+  const ln=(t,v,c)=>`<div class="row"><div class="grow"><b>${t}</b></div><div class="amt num" style="${c?'color:'+c:''}">${v}</div></div>`;
+  $('attPane').innerHTML=`<div style="margin-bottom:10px"><input type="month" id="attPm" class="dateIn" value="${ym}"></div>
+    <div class="card"><h4>ประมาณการค่าแรง (ยังไม่ใช่ยอดจ่ายจริง)</h4>${ln(`ค่าแรง (${PAYT[e.pay_type]} · ${money0(e.rate)} · ${e.days} วัน)`,money(e.base))}${ln('OT ที่อนุมัติแล้ว ('+durTxt(e.ot_paid_min)+')',money(e.ot_pay))}
+      ${e.ot_pending_min?`<div class="muted" style="padding:6px 0">OT รออนุมัติ ${esc(durTxt(e.ot_pending_min))} (ยังไม่นับ)</div>`:''}${e.bonus?ln('โบนัส',money(e.bonus)):''}${e.commission?ln('ค่าคอมมิชชัน',money(e.commission)):''}${e.tip?ln('ทิป',money(e.tip)):''}${e.service?ln('Service Charge',money(e.service)):''}
+      ${e.late_deduct?ln('หักมาสาย','-'+money(e.late_deduct),'var(--danger)'):''}${e.advance?ln('เงินเบิกล่วงหน้า','-'+money(e.advance),'var(--danger)'):''}${e.deduction?ln('หักอื่นๆ','-'+money(e.deduction),'var(--danger)'):''}
+      ${ln('<span style="font-size:16px">รวมสุทธิ (ประมาณ)</span>','<span style="font-size:18px">'+money(e.net)+'</span>')}</div>
+    <div class="card"><h4>รายการเพิ่ม / หัก</h4>${d.items.length?d.items.map(i=>`<div class="row"><div class="grow"><b>${esc(ITEMK[i.kind])}</b><small>${esc(fmtDay(i.day))}${i.note?' · '+esc(i.note):''}</small></div><div class="amt num">${['advance','deduction'].includes(i.kind)?'-':'+'}${money0(i.amount)}</div></div>`).join(''):'<div class="muted">ไม่มีรายการ</div>'}</div>
+    <div class="card"><h4>ค่าแรงที่อนุมัติ / จ่ายแล้ว</h4>${d.payrolls.length?d.payrolls.map(y=>`<div class="row"><div class="grow"><b>${esc(fmtDay(y.from_day))} – ${esc(fmtDay(y.to_day))}</b><small>${y.paid_at?'จ่ายเมื่อ '+esc(fmtTime(y.paid_at)):'อนุมัติแล้ว รอจ่าย'}</small></div>${tagH(y.status==='paid'?'ok':'warn',y.status==='paid'?'จ่ายแล้ว':'รอจ่าย')}<div class="amt num">${money0(y.net)}</div></div>`).join(''):'<div class="muted">ยังไม่มี</div>'}</div>`}
+async function meReq(){const t=bkkDay(),d=await myData(t,t);
+  $('attPane').innerHTML=`<div class="btns" style="margin-bottom:12px"><button class="btn green" data-atleave>ขอลางาน</button><button class="btn" data-atforgot>แจ้งลืมลงเวลา</button></div>
+    <div class="card"><h4>คำขอของฉัน</h4>${d.requests.length?d.requests.map(q=>`<div class="row"><div class="grow"><b>${esc(REQK[q.kind])}${q.work_day?' · '+esc(fmtDay(q.work_day)):''}</b><small>${esc(q.reason)}${q.decide_note?' · ผู้จัดการ: '+esc(q.decide_note):''}</small></div>${tagH(q.status==='approved'?'ok':q.status==='rejected'?'bad':'warn',{pending:'รออนุมัติ',approved:'อนุมัติแล้ว',rejected:'ไม่อนุมัติ'}[q.status])}</div>`).join(''):'<div class="muted">ยังไม่มีคำขอ</div>'}</div>`}
+const dtField=(id,l,v)=>`<div class="field"><label>${l}</label><input id="${id}" type="datetime-local" value="${esc(v||'')}"></div>`;
+async function reqSubmit(kind,day,payload,reason){await guard(()=>attRpc('req_create',{p_kind:kind,p_day:day,p_payload:payload,p_reason:reason}),'กำลังส่งคำขอ...');toast('ส่งคำขอแล้ว รอผู้จัดการอนุมัติ','ok');renderAtt()}
+async function reqForgot(){const t=bkkDay(),v=await form('แจ้งลืมลงเวลา',dtField('rfIn','เวลาเข้างาน',t+'T20:00')+dtField('rfOut','เวลาออกงาน',t+'T23:00')+`<div class="field"><label>เหตุผล</label><input id="rfR" maxlength="100" placeholder="เช่น ลืมกดออกงาน"></div>`,'ส่งคำขอ',el=>{const i=el.querySelector('#rfIn').value,o=el.querySelector('#rfOut').value,r=el.querySelector('#rfR').value.trim();
+    if(!i||!o)return 'ระบุเวลาเข้าและออก';if(o<=i)return 'เวลาออกต้องหลังเวลาเข้า';if(r.length<3)return 'ระบุเหตุผล';return{i,o,r}});if(!v)return;
+  try{await reqSubmit('forgot',v.i.slice(0,10),{in:v.i,out:v.o},v.r)}catch(e){}}
+async function reqFix(id){const r=ATT.recs&&ATT.recs[id];if(!r)return;const v=await form('ขอแก้ไขเวลาทำงาน',`<p class="muted">เวลาที่บันทึกไว้: ${esc(tHM(r.clock_in))} – ${esc(tHM(r.clock_out))}</p>`+dtField('rxIn','เวลาเข้างานที่ถูกต้อง',dtLocal(Date.parse(r.clock_in)))+dtField('rxOut','เวลาออกงานที่ถูกต้อง',dtLocal(Date.parse(r.clock_out)))+`<div class="field"><label>เหตุผล</label><input id="rxR" maxlength="100"></div>`,'ส่งคำขอ',el=>{
+    const i=el.querySelector('#rxIn').value,o=el.querySelector('#rxOut').value,x=el.querySelector('#rxR').value.trim();if(!i||!o||o<=i)return 'เวลาไม่ถูกต้อง';if(x.length<3)return 'ระบุเหตุผล';return{i,o,x}});if(!v)return;
+  try{await reqSubmit('fix_time',r.work_day,{record_id:id,in:v.i,out:v.o},v.x)}catch(e){}}
+async function reqOT(id){const v=await form('ขออนุมัติ OT','<div class="field"><label>เหตุผลที่ต้องอยู่เกินเวลา</label><input id="roR" maxlength="100"></div>','ส่งคำขอ',el=>{const x=el.querySelector('#roR').value.trim();return x.length<3?'ระบุเหตุผล':{x}});if(!v)return;
+  try{const r=ATT.recs[id];await reqSubmit('ot',r.work_day,{record_id:id},v.x)}catch(e){}}
+async function reqLeave(){const t=bkkDay(),v=await form('ขอลางาน',`<div class="field"><label>ประเภท</label><select id="rlT"><option>ลากิจ</option><option>ลาป่วย</option><option>ลาพักร้อน</option><option>อื่นๆ</option></select></div>
+    <div style="display:flex;gap:8px"><div class="field" style="flex:1"><label>ตั้งแต่</label><input id="rlF" type="date" value="${t}"></div><div class="field" style="flex:1"><label>ถึง</label><input id="rlTo" type="date" value="${t}"></div></div><div class="field"><label>เหตุผล</label><input id="rlR" maxlength="100"></div>`,'ส่งคำขอ',el=>{
+    const f=el.querySelector('#rlF').value,to=el.querySelector('#rlTo').value,x=el.querySelector('#rlR').value.trim();if(!f||!to||to<f)return 'ช่วงวันที่ไม่ถูกต้อง';if(x.length<3)return 'ระบุเหตุผล';return{f,to,x,ty:el.querySelector('#rlT').value}});if(!v)return;
+  try{await reqSubmit('leave',v.f,{from:v.f,to:v.to,type:v.ty},v.x)}catch(e){}}
+/* ======================= หลังบ้าน (เจ้าของ / ผู้จัดการ) ======================= */
+const MG_TABS=[['ov','ภาพรวม'],['plan','ตารางงาน'],['pay','ค่าแรง'],['req','อนุมัติ'],['staff','พนักงาน'],['cfg','ตั้งค่า']];
+async function mgRender(){const el=$('attBody');
+  el.innerHTML=`<div class="chips" id="mgTabs" style="padding:0 0 10px">${MG_TABS.filter(([k])=>k!=='cfg'||ATT.st.role==='ADMIN').map(([k,n])=>`<button class="chip ${ATT.mtab===k?'on':''}" data-mgtab="${k}">${n}</button>`).join('')}</div><div id="mgPane"></div>`;
+  try{await ({ov:mgOverview,plan:mgPlan,pay:mgPay,req:mgReq,staff:mgStaff,cfg:mgCfg})[ATT.mtab]()}catch(e){$('mgPane').innerHTML=`<div class="card muted">${esc(errMsg(e))}</div>`}}
+async function mgOverview(){const day=ATT.ovDay||bkkDay();ATT.ovDay=day,o=await attRpc('admin_overview',{p_day:day});ATT.ov=o;mgOvDraw()}
+function mgOvDraw(){const o=ATT.ov,c=o.counts,f=ATT.f,jobs=[...new Set(o.rows.map(r=>r.job).filter(Boolean))];
+  let rows=o.rows.filter(r=>(!f.q||r.name.toLowerCase().includes(f.q.toLowerCase()))&&(!f.state||r.state===f.state||(f.state==='late'&&r.rec&&r.rec.late_min>0))&&(!f.job||r.job===f.job));
+  $('mgPane').innerHTML=`<div style="display:flex;gap:8px;margin-bottom:10px;align-items:center"><input type="date" id="mgDay" class="dateIn" value="${o.day}"><span style="flex:1"></span>${o.pending_requests?`<button class="mini green" data-mgtab="req">คำขอรออนุมัติ ${o.pending_requests}</button>`:''}<button class="mini" data-mgadd>+ ลงเวลาย้อนหลัง</button></div>
+    ${!o.cfg.enabled?'<div class="gerr" style="margin:0 0 10px">ระบบลงเวลา <b>ปิดอยู่</b> — เจ้าของร้านเปิดได้ที่แท็บ "ตั้งค่า" (ต้องตั้งพิกัดร้านก่อน)</div>':''}
+    <div class="stats four"><div class="stat"><small>พนักงานทั้งหมด</small><b class="num">${c.total}</b></div><div class="stat"><small>เข้างานแล้ว</small><b class="num">${c.in}</b></div><div class="stat"><small>กำลังทำงาน</small><b class="num">${c.working}</b></div><div class="stat"><small>ยังไม่เข้างาน</small><b class="num">${c.not_in}</b></div>
+      <div class="stat"><small>มาสาย</small><b class="num">${c.late}</b></div><div class="stat"><small>ขาดงาน</small><b class="num">${c.absent}</b></div><div class="stat"><small>ออกงานแล้ว</small><b class="num">${c.out}</b></div><div class="stat"><small>ชั่วโมงรวม · ค่าแรงประมาณ</small><b class="num" style="font-size:18px">${esc(durTxt(c.work_min))}<br>${money0(c.wage)}</b></div></div>
+    <div class="search" style="margin-bottom:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="mgQ" type="search" placeholder="ค้นหาชื่อพนักงาน" value="${esc(f.q)}" autocomplete="off"></div>
+    <div class="chips" style="padding:0 0 8px">${[['','ทั้งหมด'],['working','กำลังทำงาน'],['not_in','ยังไม่เข้า'],['late','มาสาย'],['absent','ขาดงาน'],['out','ออกแล้ว']].map(([k,n])=>`<button class="chip ${f.state===k?'on':''}" data-mgst="${k}">${n}</button>`).join('')}${jobs.length?'<span style="width:8px"></span>'+['',...jobs].map(j=>`<button class="chip ${f.job===j?'on':''}" data-mgjob="${esc(j)}">${esc(j||'ทุกตำแหน่ง')}</button>`).join(''):''}</div>
+    <div class="card" id="mgRows"></div>`;mgRows()}
+function mgRows(){const o=ATT.ov,f=ATT.f;const rows=o.rows.filter(r=>(!f.q||r.name.toLowerCase().includes(f.q.toLowerCase()))&&(!f.state||r.state===f.state||(f.state==='late'&&r.rec&&r.rec.late_min>0))&&(!f.job||r.job===f.job));
+  $('mgRows').innerHTML=rows.length?rows.map(r=>{const [c,t]=STATEK[r.state]||['',r.state],rc=r.rec;
+    return `<div class="row" data-mgstaff="${esc(r.id)}" style="cursor:pointer"><span class="avatar" style="width:40px;height:40px;font-size:16px;border-radius:12px">${esc(r.name.charAt(0).toUpperCase())}</span>
+      <div class="grow"><b>${esc(r.name)} ${r.is_manager?tagH('warn','ผู้จัดการ'):''}</b><small>${esc(r.job||'-')}${r.plan&&r.plan.kind==='work'?' · กะ '+esc(r.plan.start_t.slice(0,5))+'–'+esc(r.plan.end_t.slice(0,5)):r.plan?' · '+esc(PLANK[r.plan.kind]):''}${rc?' · '+esc(tHM(rc.clock_in))+' – '+(rc.clock_out?esc(tHM(rc.clock_out)):'…'):''}${r.work_min?' · '+esc(durTxt(r.work_min)):''}</small>
+      ${rc&&(rc.late_min>0||rc.ot_min>0||rc.early_min>0)?`<div style="margin-top:3px">${recTags(rc)}</div>`:''}</div>${tagH(c,t)}</div>`}).join(''):'<div class="muted" style="text-align:center;padding:16px">ไม่พบพนักงาน</div>'}
+async function mgStaffDetail(id){const o=ATT.ov,row=o.rows.find(r=>r.id===id)||{id,name:'-'},ym=monthOf(o.day);let [a,b]=monthRange(ym);
+  const m=modal({title:esc(row.name),body:`<div class="muted" style="margin-bottom:8px">${esc(row.job||'')} · ${esc(PAYT[row.pay_type]||'')} ${money0(row.rate)}</div><div style="display:flex;gap:8px;margin-bottom:8px"><input type="month" class="dateIn" id="sdM" value="${ym}"><span style="flex:1"></span><button class="mini green" data-sdadd>+ ลงเวลา</button></div><div id="sdList"></div>`,actions:[{label:'ปิด',onClick:x=>x.close()}],
+    onOpen:x=>{const load=async()=>{[a,b]=monthRange(x.el.querySelector('#sdM').value||ym);let l;try{l=await attRpc('admin_records',{p_from:a,p_to:b,p_staff:id})}catch(e){x.el.querySelector('#sdList').innerHTML=esc(errMsg(e));return}
+        ATT.recs=Object.fromEntries(l.map(r=>[r.id,r]));const tot=l.reduce((t,r)=>t+(r.work_min||0),0);
+        x.el.querySelector('#sdList').innerHTML=`<div class="muted" style="margin-bottom:6px">${l.length} รายการ · รวม ${esc(durTxt(tot))}</div>`+(l.map(r=>`<div class="row"><div class="grow"><b>${esc(wdName(r.work_day))} ${esc(fmtDay(r.work_day))} · ${esc(tHM(r.clock_in))} – ${esc(r.clock_out?tHM(r.clock_out):'…')}</b><small>${r.clock_out?esc(durTxt(r.work_min||0)):'กำลังทำงาน'}${r.in_dist!=null?' · GPS ห่าง '+Math.round(r.in_dist)+' ม.':''}${r.note?' · '+esc(r.note):''}</small><div style="margin-top:3px">${recTags(r)}</div></div>
+          <div style="display:flex;flex-direction:column;gap:6px"><button class="mini" data-sdedit="${esc(r.id)}">แก้ไข</button>${r.clock_out?(r.ot_min>0?`<button class="mini ${r.ot_approved?'':'green'}" data-sdot="${esc(r.id)}" data-v="${r.ot_approved?0:1}">${r.ot_approved?'ยกเลิก OT':'อนุมัติ OT'}</button>`:''):`<button class="mini red" data-sdclose="${esc(r.id)}">ปิดกะ</button>`}</div></div>`).join('')||'<div class="muted">ไม่มีรายการ</div>')};
+      load();x.el.addEventListener('change',e=>{if(e.target.id==='sdM')load()});
+      x.el.addEventListener('click',async e=>{const t=e.target;let ch=false;
+        if(t.closest('[data-sdadd]')){ch=await mgRecordEdit(null,id);if(ch)load();return}
+        const ed=t.closest('[data-sdedit]');if(ed){ch=await mgRecordEdit(ATT.recs[ed.dataset.sdedit],id);if(ch)load();return}
+        const ot=t.closest('[data-sdot]');if(ot){const ap=ot.dataset.v==='1';const r=await form(ap?'อนุมัติ OT':'ยกเลิกอนุมัติ OT','<div class="field"><label>เหตุผล</label><input id="otR" maxlength="100"></div>',ap?'อนุมัติ':'ยกเลิก OT',el=>{const v=el.querySelector('#otR').value.trim();return v.length<3?'ระบุเหตุผล':{v}});if(!r)return;
+          try{await guard(()=>attRpc('admin_ot',{p_id:ot.dataset.sdot,p_approve:ap,p_reason:r.v}),'กำลังบันทึก...');load();mgRefreshOv()}catch(x2){}return}
+        const cl=t.closest('[data-sdclose]');if(cl){const r=await form('ปิดกะพนักงาน','<p class="muted">ระบบจะบันทึกเวลาออก = เวลาปัจจุบัน</p><div class="field"><label>เหตุผล</label><input id="clR" maxlength="100" placeholder="เช่น พนักงานลืมออกงาน"></div>','ปิดกะ',el=>{const v=el.querySelector('#clR').value.trim();return v.length<3?'ระบุเหตุผล':{v}});if(!r)return;
+          try{await guard(()=>attRpc('admin_record_save',{p_rec:{id:cl.dataset.sdclose,close_now:true},p_reason:r.v}),'กำลังปิดกะ...');load();mgRefreshOv()}catch(x2){}}})}});
+  m.onClose=()=>mgRefreshOv()}
+const mgRefreshOv=()=>{if(ATT.scope==='mg'&&ATT.mtab==='ov')mgOverview()};
+async function mgRecordEdit(r,staffId){const isNew=!r;return new Promise(async res=>{let done=false;
+  const v=await form(isNew?'ลงเวลาย้อนหลัง':'แก้ไขเวลาทำงาน',`${isNew?`<div class="field"><label>พนักงาน</label><select id="meS">${STAFF.filter(s=>s.active&&s.role!=='ADMIN').map(s=>`<option value="${esc(s.id)}" ${s.id===staffId?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div>`:''}
+    ${dtField('meIn','เวลาเข้างาน',r?dtLocal(Date.parse(r.clock_in)):bkkDay()+'T20:00')}${dtField('meOut','เวลาออกงาน (เว้นว่างถ้ายังทำงานอยู่)',r&&r.clock_out?dtLocal(Date.parse(r.clock_out)):'')}
+    <div class="field"><label>หมายเหตุ</label><input id="meN" maxlength="100" value="${esc(r?r.note:'')}"></div>${r&&r.ot_min>0?`<label style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><input type="checkbox" id="meOT" ${r.ot_approved?'checked':''} style="width:20px;height:20px"> อนุมัติ OT ${r.ot_min} นาที</label>`:''}
+    <div class="field"><label>เหตุผลที่แก้ไข <span style="color:var(--danger)">*</span></label><input id="meR" maxlength="100" placeholder="จำเป็น — บันทึกใน Audit Log"></div>${r?'<button class="btn red block" type="button" data-medel>ลบรายการนี้</button>':''}`,'บันทึก',el=>{
+      const i=el.querySelector('#meIn').value,o=el.querySelector('#meOut').value,x=el.querySelector('#meR').value.trim();if(!i)return 'ระบุเวลาเข้างาน';if(o&&o<=i)return 'เวลาออกต้องหลังเวลาเข้า';if(x.length<3)return 'ต้องระบุเหตุผล';
+      return{i,o,x,n:el.querySelector('#meN').value.trim(),s:isNew?el.querySelector('#meS').value:r.staff_id,ot:el.querySelector('#meOT')?el.querySelector('#meOT').checked:undefined}},
+    (a,fin)=>{const d=a.el.querySelector('[data-medel]');if(d)d.onclick=async()=>{const x=a.el.querySelector('#meR').value.trim();if(x.length<3){a.err('ต้องระบุเหตุผลก่อนลบ');return}
+      if(!(await ask('ลบรายการลงเวลานี้?','การลบกู้คืนไม่ได้ (มีบันทึกใน Audit Log)','ลบ',true)))return;
+      try{await guard(()=>attRpc('admin_record_save',{p_rec:{id:r.id,delete:true},p_reason:x}),'กำลังลบ...');done=true;fin(null);res(true)}catch(e){}}});
+  if(!v){if(!done)res(false);return}
+  const rec={staff_id:v.s,in:v.i,out:v.o||null,note:v.n};if(r)rec.id=r.id;if(v.ot!==undefined)rec.ot_approved=v.ot;
+  try{await guard(()=>attRpc('admin_record_save',{p_rec:rec,p_reason:v.x}),'กำลังบันทึก...');toast('บันทึกแล้ว','ok');res(true)}catch(e){res(false)}})}
+/* ---------- ตารางงาน (รายสัปดาห์) ---------- */
+const wkStart=d=>{const x=new Date(d+'T00:00:00Z'),w=(x.getUTCDay()+6)%7;return addDays(d,-w)};
+async function mgPlan(){const w0=ATT.wk||wkStart(bkkDay());ATT.wk=w0;const days=Array.from({length:7},(_,i)=>addDays(w0,i));
+  const [st,pl]=await Promise.all([attRpc('admin_staff'),attRpc('admin_plans',{p_from:w0,p_to:addDays(w0,6)})]);ATT.pStaff=st.staff.filter(s=>s.role!=='ADMIN'&&!s.exempt);ATT.pl=Object.fromEntries(pl.map(p=>[p.staff_id+'|'+p.day,p]));
+  const cell=(s,d)=>{const p=ATT.pl[s.id+'|'+d];return `<td data-plcell="${esc(s.id)}|${d}" class="plc ${p?'k-'+p.kind:''}">${p?(p.kind==='work'?`${esc(p.start_t.slice(0,5))}<br>${esc(p.end_t.slice(0,5))}`:esc(PLANK[p.kind])):'<span class="muted">+</span>'}</td>`};
+  $('mgPane').innerHTML=`<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><button class="mini" data-wk="-7">‹</button><b>${esc(fmtDay(w0))} – ${esc(fmtDay(days[6]))}</b><button class="mini" data-wk="7">›</button><span style="flex:1"></span><button class="mini green" data-plcopy>คัดลอกจากสัปดาห์ก่อน</button></div>
+    <div class="card" style="padding:8px;overflow-x:auto"><table class="plT"><thead><tr><th>พนักงาน</th>${days.map(d=>`<th>${esc(wdName(d))}<small>${esc(d.slice(8))}</small></th>`).join('')}</tr></thead><tbody>${ATT.pStaff.map(s=>`<tr><td class="plN"><b>${esc(s.name)}</b><small>${esc(s.job||'')}</small></td>${days.map(d=>cell(s,d)).join('')}</tr>`).join('')}</tbody></table></div>
+    <p class="muted" style="font-size:12.5px">แตะช่องเพื่อกำหนดกะ / วันหยุด / ลา · กะข้ามเที่ยงคืนได้ (เช่น 20:30–04:00 นับเป็นกะของวันที่เริ่มเข้างาน)</p>`}
+async function mgPlanCell(sid,day){const s=ATT.pStaff.find(x=>x.id===sid),p=ATT.pl[sid+'|'+day];
+  const v=await form(`${esc(s.name)} · ${esc(wdName(day))} ${esc(fmtDay(day))}`,`<div class="field"><label>ประเภท</label><select id="pcK">${Object.entries(PLANK).map(([k,n])=>`<option value="${k}" ${(p?p.kind:'work')===k?'selected':''}>${n}</option>`).join('')}</select></div>
+    <div id="pcW"><div style="display:flex;gap:8px"><div class="field" style="flex:1"><label>เข้างาน</label><input id="pcS" type="time" value="${esc(p&&p.start_t?p.start_t.slice(0,5):'20:30')}"></div><div class="field" style="flex:1"><label>ออกงาน</label><input id="pcE" type="time" value="${esc(p&&p.end_t?p.end_t.slice(0,5):'04:00')}"></div></div>
+    <div style="display:flex;gap:8px"><div class="field" style="flex:1"><label>ตำแหน่งงาน</label><input id="pcJ" maxlength="40" value="${esc(p?p.job:s.job||'')}"></div><div class="field" style="flex:1"><label>เวลาพัก (นาที)</label><input id="pcB" type="number" min="0" value="${p&&p.break_min!=null?p.break_min:s.break_min||0}"></div></div></div>
+    <div class="field"><label>หมายเหตุ</label><input id="pcN" maxlength="100" value="${esc(p?p.note:'')}"></div>${p?'<button class="btn red block" type="button" data-pcdel>ล้างช่องนี้</button>':''}`,'บันทึก',el=>({k:el.querySelector('#pcK').value,s:el.querySelector('#pcS').value,e:el.querySelector('#pcE').value,j:el.querySelector('#pcJ').value.trim(),b:el.querySelector('#pcB').value,n:el.querySelector('#pcN').value.trim()}),
+    (a,fin)=>{const k=a.el.querySelector('#pcK'),sh=()=>a.el.querySelector('#pcW').style.display=k.value==='work'?'':'none';k.onchange=sh;sh();const d=a.el.querySelector('[data-pcdel]');if(d)d.onclick=()=>fin({del:true})});
+  if(!v)return;const row=v.del?{staff_id:sid,day,delete:true}:{staff_id:sid,day,kind:v.k,start:v.s,end:v.e,job:v.j,break_min:v.b===''?null:Number(v.b),note:v.n};
+  try{await guard(()=>attRpc('admin_plan_save',{p_rows:[row]}),'กำลังบันทึก...');mgPlan()}catch(e){}}
+async function mgPlanCopy(){const w0=ATT.wk,prev=addDays(w0,-7);if(!(await ask('คัดลอกตารางงานจากสัปดาห์ก่อน?','คัดลอกเฉพาะช่องที่ยังว่างในสัปดาห์นี้','คัดลอก')))return;
+  try{const pl=await attRpc('admin_plans',{p_from:prev,p_to:addDays(prev,6)}),rows=pl.filter(p=>!ATT.pl[p.staff_id+'|'+addDays(p.day,7)]).map(p=>({staff_id:p.staff_id,day:addDays(p.day,7),kind:p.kind,start:p.start_t&&p.start_t.slice(0,5),end:p.end_t&&p.end_t.slice(0,5),job:p.job,break_min:p.break_min,note:p.note}));
+    if(!rows.length){toast('ไม่มีช่องให้คัดลอก','warn');return}await guard(()=>attRpc('admin_plan_save',{p_rows:rows}),'กำลังคัดลอก...');toast(`คัดลอก ${rows.length} ช่องแล้ว`,'ok');mgPlan()}catch(e){}}
+/* ---------- ค่าแรง ---------- */
+function payPreset(k){const t=bkkDay();if(k==='today')return[t,t];if(k==='yday')return[addDays(t,-1),addDays(t,-1)];if(k==='week'){const w=wkStart(t);return[w,addDays(w,6)]}if(k==='lweek'){const w=addDays(wkStart(t),-7);return[w,addDays(w,6)]}if(k==='month')return monthRange(monthOf(t));const [y,m]=monthOf(t).split('-').map(Number);return monthRange(m===1?(y-1)+'-12':y+'-'+String(m-1).padStart(2,'0'))}
+async function mgPay(){const [f0,t0]=ATT.pay||payPreset('month');ATT.pay=[f0,t0];
+  $('mgPane').innerHTML=`<div class="chips" style="padding:0 0 8px">${[['today','วันนี้'],['yday','เมื่อวาน'],['week','สัปดาห์นี้'],['lweek','สัปดาห์ก่อน'],['month','เดือนนี้'],['lmonth','เดือนก่อน']].map(([k,n])=>`<button class="chip" data-paypre="${k}">${n}</button>`).join('')}</div>
+    <div style="display:flex;gap:8px;margin-bottom:10px;align-items:center"><input type="date" class="dateIn" id="payF" value="${f0}"><span>ถึง</span><input type="date" class="dateIn" id="payT" value="${t0}"><button class="mini green" data-paycalc>คำนวณ</button></div><div id="payOut"><div class="muted">กำลังคำนวณ...</div></div>`;await mgPayCalc()}
+async function mgPayCalc(){const f=$('payF').value,t=$('payT').value;if(!f||!t||t<f){$('payOut').innerHTML='<div class="muted">ช่วงวันที่ไม่ถูกต้อง</div>';return}ATT.pay=[f,t];
+  let rows;try{rows=await attRpc('payroll_calc',{p_from:f,p_to:t})}catch(e){$('payOut').innerHTML=`<div class="card muted">${esc(errMsg(e))}</div>`;return}ATT.payRows=rows;
+  const tot=k=>rows.reduce((a,r)=>a+Number(r[k]||0),0);
+  $('payOut').innerHTML=`<div class="stats"><div class="stat"><small>รวมรายได้ (gross)</small><b class="num">${money0(tot('gross'))}</b></div><div class="stat"><small>รวมสุทธิที่ต้องจ่าย</small><b class="num">${money0(tot('net'))}</b></div></div>
+    <div class="btns" style="margin-bottom:10px"><button class="btn green" data-paydraft>บันทึกร่าง (ทุกคนที่ยังไม่อนุมัติ)</button><button class="btn" data-paycsv><i class="fi fi-rr-download"></i> CSV</button><button class="btn" data-paypdf><i class="fi fi-rr-file-pdf"></i> PDF</button></div>
+    ${rows.length?rows.map((r,i)=>{const stc=r.status==='paid'?'ok':r.status==='approved'?'warn':r.status==='draft'?'':'';return `<div class="card"><div class="row" style="border:0;padding-top:0"><div class="grow"><b>${esc(r.name)}</b><small>${esc(r.job||'-')} · ${esc(PAYT[r.pay_type])} ${money0(r.rate)} · ${r.days} วัน · ${esc(durTxt(r.reg_min+r.ot_paid_min))}${r.late_count?' · สาย '+r.late_count+' ครั้ง':''}${r.absent_days?' · ขาด '+r.absent_days+' วัน':''}</small></div>${r.status?tagH(stc,{draft:'ร่าง',approved:'อนุมัติแล้ว',paid:'จ่ายแล้ว'}[r.status]):''}<div class="amt num" style="font-size:18px">${money0(r.net)}</div></div>
+      <div class="muted" style="font-size:12.5px;line-height:1.8">ค่าแรง ${money0(r.base)} · OT ${money0(r.ot_pay)}${r.ot_pending_min?` (รออนุมัติ ${durTxt(r.ot_pending_min)})`:''}${r.bonus?' · โบนัส '+money0(r.bonus):''}${r.commission?' · คอมฯ '+money0(r.commission):''}${r.tip?' · ทิป '+money0(r.tip):''}${r.service?' · Service '+money0(r.service):''}${r.late_deduct?' · หักสาย -'+money0(r.late_deduct):''}${r.advance?' · เบิก -'+money0(r.advance):''}${r.deduction?' · หัก -'+money0(r.deduction):''}</div>
+      ${r.overlap?'<div class="muted" style="color:var(--danger);font-size:12.5px">⚠ ช่วงนี้ทับกับค่าแรงที่อนุมัติ/จ่ายแล้ว</div>':''}
+      <div class="btns" style="margin-top:8px">${r.status==='approved'||r.status==='paid'?'':`<button class="btn" style="height:40px" data-payitem="${esc(r.staff_id)}">+ โบนัส/เบิก/ทิป…</button>`}
+        ${r.status==='draft'?`<button class="btn green" style="height:40px" data-payset="approve|${esc(r.payroll_id)}">อนุมัติ</button><button class="btn" style="height:40px" data-payset="delete|${esc(r.payroll_id)}">ลบร่าง</button>`:''}
+        ${r.status==='approved'?`<button class="btn green" style="height:40px" data-payset="pay|${esc(r.payroll_id)}">จ่ายแล้ว (บันทึกรายจ่าย)</button><button class="btn" style="height:40px" data-payset="unapprove|${esc(r.payroll_id)}">ยกเลิกอนุมัติ</button>`:''}</div></div>`}).join(''):'<div class="card muted">ยังไม่มีข้อมูลค่าแรงในช่วงนี้ (ตั้งค่าอัตราค่าแรงที่แท็บ "พนักงาน")</div>'}
+    <div class="card"><h4>รายการเพิ่ม / หักในช่วงนี้</h4><div id="payItems"></div></div>`;
+  try{const it=await attRpc('admin_items',{p_from:f,p_to:t});$('payItems').innerHTML=it.length?it.map(i=>`<div class="row"><div class="grow"><b>${esc(i.name)} · ${esc(ITEMK[i.kind])}</b><small>${esc(fmtDay(i.day))}${i.note?' · '+esc(i.note):''}${i.payroll_id?' · ล็อกแล้ว':''}</small></div><div class="amt num">${['advance','deduction'].includes(i.kind)?'-':'+'}${money0(i.amount)}</div>${i.payroll_id?'':`<button class="mini red" data-payitemdel="${esc(i.id)}">ลบ</button>`}</div>`).join(''):'<div class="muted">ไม่มี</div>'}catch(e){}}
+async function mgPayItem(sid){const s=ATT.payRows.find(r=>r.staff_id===sid);const v=await form(`เพิ่มรายการ · ${esc(s?s.name:'')}`,`<div class="field"><label>ประเภท</label><select id="piK">${Object.entries(ITEMK).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></div>
+    <div style="display:flex;gap:8px"><div class="field" style="flex:1"><label>จำนวนเงิน (฿)</label><input id="piA" type="number" inputmode="decimal" min="0" step="any"></div><div class="field" style="flex:1"><label>วันที่</label><input id="piD" type="date" value="${ATT.pay[1]>bkkDay()?bkkDay():ATT.pay[1]}"></div></div><div class="field"><label>หมายเหตุ</label><input id="piN" maxlength="100"></div>
+    <small class="muted">เงินเบิกล่วงหน้าจะบันทึกเป็นรายจ่ายทันที และหักออกตอนจ่ายค่าแรง · ทิป/Service เป็นเงินผ่านมือ ไม่นับเป็นรายจ่ายร้าน</small>`,'บันทึก',el=>{const a=Number(el.querySelector('#piA').value);return a>0?{k:el.querySelector('#piK').value,a,d:el.querySelector('#piD').value,n:el.querySelector('#piN').value.trim()}:'ใส่จำนวนเงินมากกว่า 0'});if(!v)return;
+  try{await guard(()=>attRpc('admin_item_save',{p_staff:sid,p_day:v.d,p_kind:v.k,p_amount:v.a,p_note:v.n}),'กำลังบันทึก...');mgPayCalc()}catch(e){}}
+async function mgPaySet(act,id){const txt={approve:'อนุมัติค่าแรงนี้? (ล็อกรายการเพิ่ม/หักของงวดนี้)',pay:'ยืนยันว่าจ่ายค่าแรงแล้ว? ระบบจะบันทึกเป็นรายจ่ายใน POS (บันทึกครั้งเดียว ไม่ซ้ำ)',delete:'ลบร่างนี้?',unapprove:'ยกเลิกอนุมัติ?'}[act];let reason='';
+  if(act==='unapprove'){const v=await form('ยกเลิกอนุมัติ','<div class="field"><label>เหตุผล</label><input id="uaR" maxlength="100"></div>','ยืนยัน',el=>{const x=el.querySelector('#uaR').value.trim();return x.length<3?'ระบุเหตุผล':{x}});if(!v)return;reason=v.x}
+  else if(!(await ask('ยืนยัน',txt,act==='delete'?'ลบ':'ยืนยัน',act==='delete')))return;
+  try{await guard(()=>attRpc('payroll_set',{p_id:id,p_action:act,p_reason:reason}),'กำลังบันทึก...');toast('เรียบร้อย','ok');mgPayCalc()}catch(e){}}
+async function mgPayDraft(){const ids=ATT.payRows.filter(r=>r.status!=='approved'&&r.status!=='paid'&&!r.overlap).map(r=>r.staff_id);if(!ids.length){toast('ไม่มีรายการที่บันทึกร่างได้','warn');return}
+  try{const r=await guard(()=>attRpc('payroll_save',{p_from:ATT.pay[0],p_to:ATT.pay[1],p_staff:ids}),'กำลังบันทึกร่าง...');toast(`บันทึกร่าง ${r.saved} รายการ`,'ok');mgPayCalc()}catch(e){}}
+const payLabel=()=>`${ATT.pay[0]}_${ATT.pay[1]}`;
+function payCSV(){const h=['พนักงาน','ตำแหน่ง','ประเภท','อัตรา','วันทำงาน','ชั่วโมงปกติ','OT(ชม.)','ค่าแรง','OT','โบนัส','คอมมิชชัน','ทิป','ServiceCharge','หักสาย','เบิกล่วงหน้า','หักอื่นๆ','รวมรายได้','รวมหัก','สุทธิ','สถานะ'],q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const L=[h.map(q).join(',')].concat(ATT.payRows.map(r=>[r.name,r.job,PAYT[r.pay_type],r.rate,r.days,(r.reg_min/60).toFixed(2),(r.ot_paid_min/60).toFixed(2),r.base,r.ot_pay,r.bonus,r.commission,r.tip,r.service,r.late_deduct,r.advance,r.deduction,r.gross,r.deductions,r.net,{draft:'ร่าง',approved:'อนุมัติแล้ว',paid:'จ่ายแล้ว'}[r.status]||''].map(q).join(',')));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download=`payroll_${payLabel()}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function payPDF(){const rows=ATT.payRows,m=v=>Number(v||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const html=`<!doctype html><html lang="th"><head><meta charset="utf-8"><title>ค่าแรง ${payLabel()}</title><style>body{font-family:Anuphan,Tahoma,sans-serif;margin:14mm;color:#111}h1{font-size:18pt;margin:0}p{margin:2px 0 10px;color:#555}table{border-collapse:collapse;width:100%;font-size:10pt}th,td{border:1px solid #999;padding:4px 6px;text-align:right}th:first-child,td:first-child,td:nth-child(2){text-align:left}th{background:#eee}tfoot td{font-weight:700}@page{size:A4 landscape;margin:10mm}</style></head><body>
+    <h1>${esc(shop().shop||'SLAY')} · สรุปค่าแรง</h1><p>ช่วงวันที่ ${esc(ATT.pay[0])} ถึง ${esc(ATT.pay[1])} · พิมพ์เมื่อ ${esc(bkk(Date.now(),{dateStyle:'medium',timeStyle:'short'}))}</p>
+    <table><thead><tr><th>พนักงาน</th><th>ตำแหน่ง</th><th>วัน</th><th>ค่าแรง</th><th>OT</th><th>โบนัส/คอมฯ</th><th>ทิป/Service</th><th>หัก</th><th>สุทธิ</th><th>สถานะ</th></tr></thead><tbody>
+    ${rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.job||'')}</td><td>${r.days}</td><td>${m(r.base)}</td><td>${m(r.ot_pay)}</td><td>${m(Number(r.bonus)+Number(r.commission))}</td><td>${m(Number(r.tip)+Number(r.service))}</td><td>${m(r.deductions)}</td><td><b>${m(r.net)}</b></td><td>${{draft:'ร่าง',approved:'อนุมัติแล้ว',paid:'จ่ายแล้ว'}[r.status]||'-'}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td colspan="8">รวมสุทธิ</td><td>${m(rows.reduce((a,r)=>a+Number(r.net),0))}</td><td></td></tr></tfoot></table></body></html>`;
+  const old=$('attPdfFrame');if(old)old.remove();const f=document.createElement('iframe');f.id='attPdfFrame';f.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';document.body.appendChild(f);
+  const d=f.contentDocument;d.open();d.write(html);d.close();setTimeout(()=>{f.contentWindow.focus();f.contentWindow.print()},400)}
+/* ---------- อนุมัติคำขอ / OT ---------- */
+async function mgReq(){const [pend,done,recs]=await Promise.all([attRpc('admin_requests',{p_status:'pending'}),attRpc('admin_requests',{p_status:null}),attRpc('admin_records',{p_from:addDays(bkkDay(),-14),p_to:bkkDay()})]);
+  const otp=recs.filter(r=>r.clock_out&&r.ot_min>0&&!r.ot_approved),det=q=>{const p=q.payload||{};return q.kind==='leave'?`${esc(p.type||'ลา')} ${esc(fmtDay(p.from))} – ${esc(fmtDay(p.to))}`:q.kind==='forgot'?`เข้า ${esc((p.in||'').replace('T',' '))} · ออก ${esc((p.out||'').replace('T',' '))}`:q.kind==='fix_time'?`${q.rec?'เดิม '+esc(tHM(q.rec.clock_in))+'–'+esc(tHM(q.rec.clock_out))+' → ':''}ใหม่ ${esc((p.in||'').slice(11))}–${esc((p.out||'').slice(11))}`:'OT'};
+  $('mgPane').innerHTML=`<div class="card"><h4>คำขอรออนุมัติ</h4>${pend.length?pend.map(q=>`<div class="row"><div class="grow"><b>${esc(q.name)} · ${esc(REQK[q.kind])}</b><small>${det(q)}</small><small>เหตุผล: ${esc(q.reason)}</small></div><div style="display:flex;flex-direction:column;gap:6px"><button class="mini green" data-rqok="${esc(q.id)}">อนุมัติ</button><button class="mini red" data-rqno="${esc(q.id)}">ไม่อนุมัติ</button></div></div>`).join(''):'<div class="muted">ไม่มีคำขอ</div>'}</div>
+    <div class="card"><h4>OT ที่รออนุมัติ (14 วันล่าสุด)</h4>${otp.length?otp.map(r=>`<div class="row"><div class="grow"><b>${esc(r.name)} · ${esc(fmtDay(r.work_day))}</b><small>${esc(tHM(r.clock_in))}–${esc(tHM(r.clock_out))} · OT ${r.ot_min} นาที</small></div><button class="mini green" data-rqot="${esc(r.id)}">อนุมัติ OT</button></div>`).join(''):'<div class="muted">ไม่มี</div>'}</div>
+    <div class="card"><h4>ดำเนินการแล้วล่าสุด</h4>${done.filter(q=>q.status!=='pending').slice(0,15).map(q=>`<div class="row"><div class="grow"><b>${esc(q.name)} · ${esc(REQK[q.kind])}</b><small>${det(q)}</small></div>${tagH(q.status==='approved'?'ok':'bad',q.status==='approved'?'อนุมัติ':'ไม่อนุมัติ')}</div>`).join('')||'<div class="muted">ยังไม่มี</div>'}</div>`}
+async function mgDecide(id,ok){let note='';if(!ok){const v=await form('ไม่อนุมัติคำขอ','<div class="field"><label>เหตุผล</label><input id="dnR" maxlength="100"></div>','ยืนยัน',el=>{const x=el.querySelector('#dnR').value.trim();return x.length<3?'ระบุเหตุผล':{x}});if(!v)return;note=v.x}
+  else if(!(await ask('อนุมัติคำขอนี้?','ระบบจะปรับข้อมูลเวลาตามคำขอและบันทึก Audit Log','อนุมัติ')))return;
+  try{await guard(()=>attRpc('admin_decide',{p_id:id,p_approve:ok,p_note:note}),'กำลังบันทึก...');toast('เรียบร้อย','ok');mgReq()}catch(e){}}
+/* ---------- พนักงาน (อัตราค่าแรง / สิทธิ์) ---------- */
+async function mgStaff(){const d=await attRpc('admin_staff');ATT.sList=d.staff;
+  $('mgPane').innerHTML=`<div class="card">${d.staff.map(s=>`<div class="row" data-stedit="${esc(s.id)}" style="cursor:pointer"><span class="avatar" style="width:40px;height:40px;font-size:16px;border-radius:12px">${esc(s.name.charAt(0).toUpperCase())}</span><div class="grow"><b>${esc(s.name)} ${s.role==='ADMIN'?tagH('warn','เจ้าของ/แอดมิน'):''}${s.is_manager?tagH('warn','ผู้จัดการ'):''}${s.exempt&&s.role!=='ADMIN'?tagH('','ไม่ต้องลงเวลา'):''}</b>
+      <small>${esc(s.job||'ยังไม่ระบุตำแหน่ง')} · ${esc(PAYT[s.pay_type])} ${money0(s.rate)}</small></div><span class="chev">›</span></div>`).join('')}</div><p class="muted" style="font-size:12.5px">เจ้าของ/แอดมินไม่ต้องลงเวลาอัตโนมัติ · ตั้งค่าอัตราค่าแรง ตำแหน่ง และสิทธิ์ผู้จัดการได้ที่นี่</p>`}
+async function mgStaffEdit(id){const s=ATT.sList.find(x=>x.id===id),owner=ATT.st.role==='ADMIN';
+  const v=await form(`ตั้งค่า · ${esc(s.name)}`,`<div class="field"><label>ตำแหน่งงาน</label><input id="spJ" maxlength="40" value="${esc(s.job)}" placeholder="เช่น บาร์เทนเดอร์ เสิร์ฟ"></div>
+    <div style="display:flex;gap:8px"><div class="field" style="flex:1"><label>ประเภทค่าแรง</label><select id="spT">${Object.entries(PAYT).map(([k,n])=>`<option value="${k}" ${s.pay_type===k?'selected':''}>${n}</option>`).join('')}</select></div><div class="field" style="flex:1"><label>อัตรา (฿)</label><input id="spR" type="number" min="0" step="any" value="${s.rate}"></div></div>
+    <div style="display:flex;gap:8px"><div class="field" style="flex:1"><label>ตัวคูณ OT (ว่าง = ค่าเริ่มต้น)</label><input id="spO" type="number" min="1" step="0.1" value="${s.ot_mult??''}"></div><div class="field" style="flex:1"><label>เวลาพัก (นาที)</label><input id="spB" type="number" min="0" value="${s.break_min}"></div></div>
+    <label style="display:flex;gap:10px;align-items:center;margin-bottom:10px;${owner?'':'opacity:.5'}"><input type="checkbox" id="spM" ${s.is_manager?'checked':''} ${owner?'':'disabled'} style="width:20px;height:20px"> ผู้จัดการ (อนุมัติ/แก้ไขเวลา ค่าแรง)</label>
+    <label style="display:flex;gap:10px;align-items:center;margin-bottom:6px"><input type="checkbox" id="spX" ${s.exempt?'checked':''} style="width:20px;height:20px"> ไม่ต้องลงเวลา</label>`,'บันทึก',el=>({job:el.querySelector('#spJ').value.trim(),pay_type:el.querySelector('#spT').value,rate:Number(el.querySelector('#spR').value)||0,ot_mult:el.querySelector('#spO').value===''?null:Number(el.querySelector('#spO').value),break_min:Number(el.querySelector('#spB').value)||0,is_manager:el.querySelector('#spM').checked,exempt:el.querySelector('#spX').checked}));
+  if(!v)return;try{await guard(()=>attRpc('admin_profile_save',{p_staff:id,p_profile:v,p_reason:'แก้ไขข้อมูลพนักงาน'}),'กำลังบันทึก...');toast('บันทึกแล้ว','ok');mgStaff()}catch(e){}}
+/* ---------- ตั้งค่า (เจ้าของ) ---------- */
+const NTF={in:'พนักงานเข้างาน',out:'พนักงานออกงาน',late:'มาสาย',absent:'ขาดงาน / ยังไม่เข้างาน',forgot:'ลืมลงเวลาออก',request:'คำขอแก้ไขเวลา / ลา / OT',summary:'สรุปการทำงานและค่าแรงประจำวัน'};
+async function mgCfg(){const d=await attRpc('admin_staff'),c=d.cfg,n=c.notify||{},num=(id,l,v,h)=>`<div class="field"><label>${l}</label><input id="${id}" type="number" step="any" value="${v}">${h?`<small>${h}</small>`:''}</div>`;
+  $('mgPane').innerHTML=`<div class="card"><div class="switch" style="padding-top:0"><div><b>เปิดระบบลงเวลาทำงาน</b><small>เมื่อเปิด พนักงานต้องลงเวลาก่อนใช้ POS (เจ้าของ/แอดมินยกเว้น)</small></div><label class="tg"><input type="checkbox" id="cfOn" ${c.enabled?'checked':''}><span></span></label></div></div>
+    <div class="card"><h4>พิกัดร้าน (GPS)</h4><div style="display:flex;gap:8px"><div class="field" style="flex:1"><label>ละติจูด</label><input id="cfLat" inputmode="decimal" value="${c.lat??''}"></div><div class="field" style="flex:1"><label>ลองจิจูด</label><input id="cfLng" inputmode="decimal" value="${c.lng??''}"></div></div>
+      <button class="btn block" data-cfhere style="margin-bottom:10px"><i class="fi fi-rr-location-crosshairs"></i> ใช้ตำแหน่งปัจจุบันเป็นพิกัดร้าน</button><div id="cfHint" class="muted" style="margin-bottom:8px"></div>
+      <div style="display:flex;gap:8px"><div style="flex:1">${num('cfRad','รัศมีที่อนุญาต (เมตร)',c.radius,'ค่าเริ่มต้น 50')}</div><div style="flex:1">${num('cfAcc','ความแม่นยำ GPS สูงสุด (เมตร)',c.max_acc,'เกินนี้ต้องตรวจสอบใหม่')}</div></div>
+      <small class="muted">GPS เป็นการตรวจตำแหน่งเบื้องต้น ไม่รับประกันการป้องกัน Fake GPS</small></div>
+    <div class="card"><h4>กฎเวลา / OT</h4><div style="display:flex;gap:8px"><div style="flex:1">${num('cfGr','อนุโลมมาสาย (นาที)',c.grace_min)}</div><div style="flex:1">${num('cfEg','อนุโลมออกก่อนเวลา (นาที)',c.early_grace_min)}</div></div>
+      <div style="display:flex;gap:8px"><div style="flex:1">${num('cfOt','เริ่มนับ OT หลังเลิกงาน (นาที)',c.ot_after_min)}</div><div style="flex:1">${num('cfOm','ตัวคูณ OT',c.ot_mult)}</div></div>
+      <div style="display:flex;gap:8px"><div style="flex:1">${num('cfLd','หักมาสาย (฿ ต่อนาที)',c.late_deduct_per_min,'0 = ไม่หัก')}</div><div style="flex:1">${num('cfAb','แจ้งขาดงานหลังเริ่มกะ (นาที)',c.absent_after_min)}</div></div>
+      <div style="display:flex;gap:8px"><div style="flex:1">${num('cfFg','แจ้งลืมออกงานหลังเลิกกะ (นาที)',c.forgot_after_min)}</div><div style="flex:1">${num('cfSh','ส่งสรุปประจำวันหลังเวลา (ชม.)',c.summary_hour)}</div></div>
+      <label style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><input type="checkbox" id="cfAo" ${c.auto_ot?'checked':''} style="width:20px;height:20px"> อนุมัติ OT อัตโนมัติ</label>
+      <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="cfEs" ${c.enforce_sales?'checked':''} style="width:20px;height:20px"> ตรวจที่ Backend: ไม่ลงเวลา = ขายไม่ได้</label></div>
+    <div class="card"><h4>แจ้งเตือน Telegram (กลุ่มแอดมิน)</h4>${Object.entries(NTF).map(([k,t])=>`<div class="switch"><div><b>${t}</b></div><label class="tg"><input type="checkbox" data-cfn="${k}" ${n[k]!==false?'checked':''}><span></span></label></div>`).join('')}</div>
+    <button class="btn green block" data-cfsave>บันทึกการตั้งค่า</button><button class="btn block" data-cfaudit style="margin-top:8px">ดูบันทึกการแก้ไข (Audit Log)</button>
+    <p class="muted" style="font-size:12.5px;margin-top:10px">การแจ้งเตือนลืมออกงาน/ขาดงาน/สรุปประจำวัน ตรวจทุก 10 นาทีจากเครื่องใดก็ได้ที่เปิด POS อยู่ (ถ้าปิดทุกเครื่องจะส่งเมื่อเปิดครั้งถัดไป)</p>`}
+async function mgCfgSave(){const g=id=>$(id).value,nn=id=>g(id)===''?null:Number(g(id)),ntf={};document.querySelectorAll('[data-cfn]').forEach(x=>ntf[x.dataset.cfn]=x.checked);
+  if($('cfOn').checked&&(nn('cfLat')==null||nn('cfLng')==null)){toast('ตั้งพิกัดร้านก่อนเปิดระบบลงเวลา','warn');return}
+  const cfg={enabled:$('cfOn').checked,lat:nn('cfLat'),lng:nn('cfLng'),radius:nn('cfRad'),max_acc:nn('cfAcc'),grace_min:nn('cfGr'),early_grace_min:nn('cfEg'),ot_after_min:nn('cfOt'),ot_mult:nn('cfOm'),late_deduct_per_min:nn('cfLd'),absent_after_min:nn('cfAb'),forgot_after_min:nn('cfFg'),summary_hour:nn('cfSh'),auto_ot:$('cfAo').checked,enforce_sales:$('cfEs').checked,notify:ntf};Object.keys(cfg).forEach(k=>{if(cfg[k]===null&&k!=='lat'&&k!=='lng')delete cfg[k]});
+  try{await guard(()=>attRpc('admin_config_save',{p_cfg:cfg,p_reason:'ตั้งค่าระบบลงเวลา'}),'กำลังบันทึก...');toast('บันทึกการตั้งค่าแล้ว','ok');await attLoad();mgCfg()}catch(e){}}
+async function mgCfgHere(){$('cfHint').textContent='กำลังหาตำแหน่ง... (ควรยืนที่ร้านและรอให้แม่นยำ)';try{const f=await gpsOnce();$('cfLat').value=f.lat.toFixed(6);$('cfLng').value=f.lng.toFixed(6);$('cfHint').textContent=`ได้ตำแหน่งแล้ว (แม่นยำ ±${Math.round(f.acc)} ม.) — กดบันทึกเพื่อใช้งาน`}catch(e){$('cfHint').textContent=errMsg(e)}}
+async function mgAudit(){let l;try{l=await attRpc('admin_audit',{p_limit:150})}catch(e){toast(errMsg(e),'err');return}
+  modal({title:'บันทึกการแก้ไข (Audit Log)',body:l.map(a=>`<div class="row"><div class="grow"><b>${esc(a.action)} · ${esc(a.actor_name||'-')}</b><small>${esc(fmtTime(a.ts))}${a.reason?' · '+esc(a.reason):''}</small></div></div>`).join('')||'<div class="muted">ยังไม่มี</div>',actions:[{label:'ปิด',onClick:x=>x.close()}]})}
+const attHost=()=>$('v-att');
+attHost().addEventListener('input',e=>{const t=e.target;if(t.id==='mgQ'){ATT.f.q=t.value;mgRows()}});
+attHost().addEventListener('change',e=>{const t=e.target;
+  if(t.id==='attHm'){ATT.hm=t.value;renderAtt()}if(t.id==='attPm'){ATT.pm=t.value;renderAtt()}if(t.id==='mgDay'){ATT.ovDay=t.value;mgOverview()}});
+attHost().addEventListener('click',async e=>{const t=e.target,q=s=>t.closest(s);let b;
+  if(b=q('[data-atscope]')){ATT.scope=b.dataset.atscope;renderAtt();return}
+  if(b=q('[data-attab]')){ATT.tab=b.dataset.attab;renderAtt();return}
+  if(q('[data-atforgot]')){reqForgot();return}if(q('[data-atleave]')){reqLeave();return}
+  if(b=q('[data-atfix]')){reqFix(b.dataset.atfix);return}if(b=q('[data-atot]')){reqOT(b.dataset.atot);return}
+  if(b=q('[data-mgtab]')){ATT.mtab=b.dataset.mgtab;mgRender();return}
+  if(b=q('[data-mgst]')){ATT.f.state=b.dataset.mgst;mgOvDraw();return}if(b=q('[data-mgjob]')){ATT.f.job=b.dataset.mgjob;mgOvDraw();return}
+  if(b=q('[data-mgstaff]')){mgStaffDetail(b.dataset.mgstaff);return}
+  if(q('[data-mgadd]')){const ch=await mgRecordEdit(null,'');if(ch)mgOverview();return}
+  if(b=q('[data-wk]')){ATT.wk=addDays(ATT.wk,Number(b.dataset.wk));mgPlan();return}
+  if(b=q('[data-plcell]')){const [s,d]=b.dataset.plcell.split('|');mgPlanCell(s,d);return}if(q('[data-plcopy]')){mgPlanCopy();return}
+  if(b=q('[data-paypre]')){const [f,to]=payPreset(b.dataset.paypre);$('payF').value=f;$('payT').value=to;mgPayCalc();return}
+  if(q('[data-paycalc]')){mgPayCalc();return}if(q('[data-paydraft]')){mgPayDraft();return}if(q('[data-paycsv]')){payCSV();return}if(q('[data-paypdf]')){payPDF();return}
+  if(b=q('[data-payitem]')){mgPayItem(b.dataset.payitem);return}
+  if(b=q('[data-payset]')){const [a,id]=b.dataset.payset.split('|');mgPaySet(a,id);return}
+  if(b=q('[data-payitemdel]')){const v=await form('ลบรายการ','<div class="field"><label>เหตุผล</label><input id="pdR" maxlength="100"></div>','ลบ',el=>{const x=el.querySelector('#pdR').value.trim();return x.length<3?'ระบุเหตุผล':{x}});if(!v)return;
+    try{await guard(()=>attRpc('admin_item_delete',{p_id:b.dataset.payitemdel,p_reason:v.x}),'กำลังลบ...');mgPayCalc()}catch(x){}return}
+  if(b=q('[data-rqok]')){mgDecide(b.dataset.rqok,true);return}if(b=q('[data-rqno]')){mgDecide(b.dataset.rqno,false);return}
+  if(b=q('[data-rqot]')){try{await guard(()=>attRpc('admin_ot',{p_id:b.dataset.rqot,p_approve:true,p_reason:'อนุมัติ OT'}),'กำลังบันทึก...');mgReq()}catch(x){}return}
+  if(b=q('[data-stedit]')){mgStaffEdit(b.dataset.stedit);return}
+  if(q('[data-cfhere]')){mgCfgHere();return}if(q('[data-cfsave]')){mgCfgSave();return}if(q('[data-cfaudit]')){mgAudit()}});
 
 /* ======================= DEMO ======================= */
 async function seedDemo(){
