@@ -2,7 +2,7 @@ name: iOS IPA
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, 'claude/**']
     paths: ['ios/**', '.github/workflows/ios.yml']
 permissions:
   contents: write
@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix: # คิวเครื่อง macOS บางรุ่นเต็มเป็นช่วงๆ รันหลายรุ่นเผื่อไว้ และได้ทดสอบหลาย iOS ด้วย
-        os: [macos-15-intel, macos-15, macos-26]
+        os: [macos-15, macos-15-intel, macos-26]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
@@ -31,7 +31,8 @@ jobs:
           cp -R build/dev/Build/Products/Release-iphoneos/SlayPOS.app build/Payload/
           (cd build && zip -qry ../../SLAY-POS.ipa Payload)
           plutil -p build/Payload/SlayPOS.app/Info.plist
-          lipo -info build/Payload/SlayPOS.app/SlayPOS
+          otool -L build/Payload/SlayPOS.app/SlayPOS | tee /dev/stderr | grep swiftWebKit | grep -v weak && { echo "RESULT-link swiftWebKit ไม่ใช่ weak"; exit 1; } || true
+          echo "RESULT-link undefined WebKit overlay symbols: $(nm -mu build/Payload/SlayPOS.app/SlayPOS | grep -c 'from libswiftWebKit' || true)"
       - uses: actions/upload-artifact@v4
         with: { name: 'ipa-${{ matrix.os }}', path: SLAY-POS.ipa }
       - name: Test in simulator

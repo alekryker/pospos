@@ -143,15 +143,16 @@ final class WebController: UIViewController {
         return JSON.stringify(out);
         """
         let mode = ProcessInfo.processInfo.environment["SELFTEST"] ?? ""
+        let run = "window.__r = ''; (async () => { const MODE = '\(mode)'; \(js) })().then(r => window.__r = r, e => window.__r = 'FAIL ' + e); 0"
         DispatchQueue.main.asyncAfter(deadline: .now() + 12) { [self] in
-            web.callAsyncJavaScript(js, arguments: ["MODE": mode], in: nil, in: .page) { r in
-                let text: String
-                switch r {
-                case .success(let v): text = v as? String ?? "nil"
-                case .failure(let e): text = "FAIL \(e)"
+            web.evaluateJavaScript(run)
+            Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [self] t in
+                web.evaluateJavaScript("window.__r") { v, _ in
+                    guard let text = v as? String, !text.isEmpty else { return }
+                    t.invalidate()
+                    let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+                    try? text.write(to: dir.appendingPathComponent("selftest.json"), atomically: true, encoding: .utf8)
                 }
-                let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-                try? text.write(to: dir.appendingPathComponent("selftest.json"), atomically: true, encoding: .utf8)
             }
         }
     }
@@ -277,7 +278,7 @@ final class PrintJob: NSObject, WKNavigationDelegate {
     func start(_ html: String) { web.loadHTMLString(html, baseURL: startURL) }
 
     func webView(_ w: WKWebView, didFinish n: WKNavigation!) {
-        w.callAsyncJavaScript("await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 3000))]); return true", arguments: [:], in: nil, in: .page) { [self] _ in
+        waitFonts(12) { [self] in
             let p = UIPrintInteractionController.shared
             let info = UIPrintInfo(dictionary: nil)
             info.jobName = "SLAY POS"
@@ -292,6 +293,13 @@ final class PrintJob: NSObject, WKNavigationDelegate {
                 shown = p.present(animated: true, completionHandler: end)
             }
             if !shown { finish() }
+        }
+    }
+    // ใช้ evaluateJavaScript เท่านั้น: callAsyncJavaScript ดึง libswiftWebKit ที่ iOS บางรุ่นไม่มี แอปจะเปิดไม่ขึ้น
+    private func waitFonts(_ left: Int, then go: @escaping () -> Void) {
+        web.evaluateJavaScript("document.fonts.status") { [self] v, _ in
+            if left == 0 || v as? String == "loaded" { go(); return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [self] in waitFonts(left - 1, then: go) }
         }
     }
     func webView(_ w: WKWebView, didFail n: WKNavigation!, withError e: Error) { finish() }
