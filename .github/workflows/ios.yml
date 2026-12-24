@@ -2,7 +2,7 @@ name: iOS IPA
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, 'claude/**']
     paths: ['ios/**', '.github/workflows/ios.yml']
 permissions:
   contents: write
@@ -47,6 +47,7 @@ jobs:
             sips -s format jpeg -s formatOptions 45 -Z 1000 ../shots/$2.png --out ../shots/$2.jpg >/dev/null
             echo "SHOT-$2 $(base64 -i ../shots/$2.jpg | tr -d '\n')"
             echo "RESULT-$2 $(cat "$D/Documents/selftest.json")"
+            for c in ~/Library/Logs/DiagnosticReports/SlayPOS*.ips; do [ -f "$c" ] && python3 crash.py "$c" && rm "$c"; done
             grep -q '"loggedIn":true' "$D/Documents/selftest.json" # เปิดแอปแล้วล็อกอินได้จริง ไม่งั้นไม่เผยแพร่
             xcrun simctl shutdown $U
           }
