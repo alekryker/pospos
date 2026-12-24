@@ -2,7 +2,7 @@ name: iOS IPA
 on:
   workflow_dispatch:
   push:
-    branches: [main, 'claude/**']
+    branches: [main]
     paths: ['ios/**', '.github/workflows/ios.yml']
 permissions:
   contents: write

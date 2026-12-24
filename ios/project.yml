@@ -15,7 +15,7 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         SWIFT_VERSION: "5.0"
         GENERATE_INFOPLIST_FILE: "NO"
-        OTHER_LDFLAGS: "-weak-lswiftWebKit"
+        OTHER_LDFLAGS: "-Wl,-dead_strip_dylibs"
     info:
       path: App/Info.plist
       properties:
