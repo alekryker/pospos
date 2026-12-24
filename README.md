@@ -7,6 +7,7 @@
 | หน้าหลัก | https://alekryker.github.io/pospos/ |
 | ทดลองเล่น (ไม่ต่อฐานข้อมูล, PIN แอดมิน `1234`) | https://alekryker.github.io/pospos/?demo=1 |
 | แอป Android (APK) | https://github.com/alekryker/pospos/releases/latest/download/POS.apk |
+| แอป iPhone / iPad (IPA ยังไม่เซ็น) | https://github.com/alekryker/pospos/releases/download/ios/SLAY-POS.ipa |
 | ระบบเดิม (Apps Script) | https://alekryker.github.io/pospos/legacy/ |
 
 ## ตั้งค่าฐานข้อมูล (ทำครั้งเดียว)
@@ -47,6 +48,12 @@
 - GitHub Actions สร้าง APK ให้อัตโนมัติทุกครั้งที่แก้โฟลเดอร์ `android/` หรือกดรันเองที่แท็บ Actions → Android APK
 - ตัวแอปเปิดหน้าเว็บนี้แบบเต็มจอผ่าน Chrome (Trusted Web Activity) แก้หน้าเว็บแล้วแอปอัปเดตตามทันที ไม่ต้องสร้าง APK ใหม่
 - APK เซ็นด้วยกุญแจใน Secret `KEYSTORE_B64` / `KEYSTORE_PASSWORD` ไฟล์ตัวจริงเก็บไว้นอก repo **ห้ามทำหาย** ถ้าหายจะอัปเดตทับแอปเดิมไม่ได้
+
+## แอป iPhone / iPad
+- GitHub Actions สร้าง IPA ให้อัตโนมัติเมื่อแก้โฟลเดอร์ `ios/` หรือกดรันเองที่แท็บ Actions → iOS IPA
+- ตัวแอปเปิดหน้าเว็บนี้แบบเต็มจอ แก้หน้าเว็บแล้วแอปอัปเดตตาม ไม่ต้องสร้าง IPA ใหม่
+- IPA ยังไม่ได้เซ็น ติดตั้งตรงๆ ไม่ได้ ต้องเซ็นด้วย Apple ID ผ่าน [Sideloadly](https://sideloadly.io) หรือ [AltStore](https://altstore.io) (Apple ID ฟรีใช้ได้ครั้งละ 7 วัน) หรือบัญชี Apple Developer
+- พิมพ์ผ่าน AirPrint ได้ แต่ต่อเครื่องพิมพ์ Bluetooth / USB ไม่ได้ เหมือน Safari
 
 ## เครดิต
 

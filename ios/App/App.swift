@@ -133,7 +133,7 @@ final class WebController: UIViewController {
         out.icons = getComputedStyle(document.querySelector('.sideItem i'), ':before').content;
         out.font = document.fonts.check('16px Anuphan');
         localStorage.setItem('t', '1'); out.storage = localStorage.getItem('t') === '1';
-        out.gps = await new Promise(r => navigator.geolocation.getCurrentPosition(p => r([p.coords.latitude, p.coords.longitude, p.coords.accuracy]), e => r('error ' + e.code + ' ' + e.message), { timeout: 20000, enableHighAccuracy: true, maximumAge: 0 }));
+        out.gps = await Promise.race([wait(8000).then(() => 'waiting for permission prompt'), new Promise(r => navigator.geolocation.getCurrentPosition(p => r([p.coords.latitude, p.coords.longitude, p.coords.accuracy]), e => r('error ' + e.code + ' ' + e.message), { timeout: 20000, enableHighAccuracy: true, maximumAge: 0 }))]);
         const f = document.createElement('iframe'); document.body.appendChild(f);
         f.contentDocument.open(); f.contentDocument.write('<b>x</b>'); f.contentDocument.close();
         out.framePrint = String(f.contentWindow.print).includes('messageHandlers');
