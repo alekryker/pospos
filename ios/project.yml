@@ -1,0 +1,34 @@
+name: SlayPOS
+options:
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  SlayPOS:
+    type: application
+    platform: iOS
+    sources: [App]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.alekryker.pos247
+        PRODUCT_NAME: SlayPOS
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: "NO"
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: SLAY POS
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: th
+        LSRequiresIPhoneOS: true
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        # ให้ service worker ทำงานในแอป (เปิดได้ตอนเน็ตหลุด)
+        WKAppBoundDomains: [alekryker.github.io]
+        NSLocationWhenInUseUsageDescription: ใช้ตรวจว่าอยู่ที่ร้านตอนลงเวลาเข้า-ออกงานเท่านั้น
+        NSCameraUsageDescription: ใช้ถ่ายรูปสินค้า
+        NSPhotoLibraryAddUsageDescription: ใช้บันทึกรูปหรือใบเสร็จลงในเครื่อง
