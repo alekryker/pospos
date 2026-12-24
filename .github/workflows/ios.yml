@@ -2,7 +2,7 @@ name: iOS IPA
 on:
   workflow_dispatch:
   push:
-    branches: [main, 'claude/**']
+    branches: [main]
     paths: ['ios/**', '.github/workflows/ios.yml']
 permissions:
   contents: write
@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix: # คิวเครื่อง macOS บางรุ่นเต็มเป็นช่วงๆ รันหลายรุ่นเผื่อไว้ และได้ทดสอบหลาย iOS ด้วย
-        os: [macos-15, macos-14, macos-26, macos-15-intel]
+        os: [macos-15-intel, macos-15, macos-26]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
@@ -42,6 +42,7 @@ jobs:
           ID=io.github.alekryker.pos247; APP=build/sim/Build/Products/Debug-iphonesimulator/SlayPOS.app; mkdir -p ../shots
           test_on() { # ชื่ออุปกรณ์ โหมด
             U=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print(next(d['udid'] for v in json.load(sys.stdin)['devices'].values() for d in v if d['name'].startswith('$1')))")
+            xcrun simctl list devices | grep -B99 $U | grep -E "^--|$U" | tail -2 | sed 's/^/RESULT-device /'
             xcrun simctl boot $U; xcrun simctl bootstatus $U >/dev/null
             xcrun simctl install $U $APP; xcrun simctl privacy $U grant location $ID; xcrun simctl location $U set 16.0538,103.6520
             if [ $2 = plain ]; then xcrun simctl launch $U $ID; else SIMCTL_CHILD_SELFTEST=$2 xcrun simctl launch $U $ID; fi
@@ -65,7 +66,7 @@ jobs:
         if: always()
         with: { name: 'shots-${{ matrix.os }}', path: shots }
       - name: Publish
-        if: github.ref == 'refs/heads/main' && matrix.os == 'macos-15'
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
